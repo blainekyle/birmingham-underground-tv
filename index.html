@@ -1,0 +1,2526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Starlight Cinema Classics</title>
+    
+    <!-- Google Font: Federo for Starlight branding -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Federo&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --velvet-red-deep: #2a0306;
+            --velvet-red: #6e0c14;
+            --velvet-bright: #a81c25;
+            --velvet-highlight: #ff3344;
+            --wood-dark: #120a06;
+            --wood-mid: #25160d;
+            --gold-accent: #cfa862;
+            --gold-light: #e5be7a;
+            --gold-muted: rgba(207, 168, 98, 0.4);
+            --slate-bg: #0a0a0c;
+            --screen-bg: #000000;
+            --floor-color: #050506;
+            --text-dark-red: #8f1b24;
+            --text-light-red: #d1303d;
+            --text-muted: #8b8884;
+            --top-bar-height: 38px;
+            --bottom-bar-height: 23px; /* 60% of top bar */
+        }
+
+        /* Basic reset and full viewport locking */
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            background-color: var(--slate-bg);
+            color: #f2ece4;
+            font-family: 'Federo', -apple-system, BlinkMacSystemFont, "Segoe UI", serif;
+        }
+
+        /* TV Remote / Gamepad focus outline standards */
+        :focus-visible, .remote-focused {
+            outline: 2px solid var(--gold-accent) !important;
+            outline-offset: 3px !important;
+            box-shadow: 0 0 12px rgba(207, 168, 98, 0.7) !important;
+        }
+
+        /* TOP FRAMING BAR */
+        #top-framing-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: var(--top-bar-height);
+            background: linear-gradient(180deg, rgba(14, 8, 5, 0.98) 0%, rgba(26, 14, 9, 0.95) 80%, rgba(35, 18, 10, 0.92) 100%);
+            border-bottom: none;
+            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.9);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 20px;
+            z-index: 1000;
+        }
+
+        .branding {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-family: 'Federo', Georgia, serif;
+            font-size: 0.95rem;
+            letter-spacing: 0.20em;
+            text-transform: uppercase;
+            color: var(--gold-accent);
+            text-shadow: 0 1px 2px rgba(0,0,0,0.9), 0 0 8px rgba(207, 168, 98, 0.35);
+        }
+
+        .branding-icon-svg {
+            width: 22px;
+            height: 20px;
+            fill: var(--gold-accent);
+            filter: drop-shadow(0 1px 2px rgba(0,0,0,0.8));
+        }
+
+        /* Top Bar Playback Controls */
+        #playback-controls {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .bar-btn {
+            background: rgba(30, 18, 12, 0.75);
+            border: 1px solid rgba(207, 168, 98, 0.3);
+            border-radius: 3px;
+            color: #e8ded1;
+            padding: 4px 10px;
+            font-size: 0.75rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            transition: all 0.18s ease;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            font-family: 'Federo', sans-serif;
+        }
+
+        .bar-btn:hover {
+            background: rgba(120, 13, 22, 0.6);
+            border-color: var(--gold-accent);
+            color: #fff;
+            transform: translateY(-1px);
+        }
+
+        .bar-btn:active {
+            transform: translateY(0);
+        }
+
+        /* LIVE Mode Indicator (Replaces Pause in Live mode) */
+        #live-indicator-btn {
+            display: none;
+            cursor: default;
+            pointer-events: none;
+            background: rgba(20, 10, 8, 0.9);
+            border: 1px solid rgba(207, 168, 98, 0.35);
+            padding: 4px 12px;
+        }
+
+        .live-led-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background-color: #d11e28;
+            box-shadow: 0 0 6px rgba(230, 30, 40, 0.65);
+            display: inline-block;
+            margin-right: 2px;
+        }
+
+        /* Mode Toggle Button (LIVE vs SOLO) */
+        #mode-toggle-btn {
+            background: linear-gradient(135deg, rgba(30, 18, 12, 0.9) 0%, rgba(50, 20, 14, 0.9) 100%);
+            border: 1px solid rgba(207, 168, 98, 0.45);
+            color: #ecd9c6;
+            font-weight: 600;
+            letter-spacing: 0.14em;
+        }
+
+        #mode-toggle-btn:hover {
+            border-color: var(--gold-accent);
+            color: #fff;
+        }
+
+        .mode-status-highlight {
+            color: var(--gold-accent);
+            font-weight: 700;
+        }
+
+        #lean-in-btn {
+            background: linear-gradient(135deg, rgba(120, 13, 22, 0.8) 0%, rgba(64, 6, 9, 0.9) 100%);
+            border: 1px solid rgba(207, 168, 98, 0.5);
+            color: #ffe6d4;
+            font-weight: 600;
+            letter-spacing: 0.18em;
+            box-shadow: inset 0 0 5px rgba(255, 51, 68, 0.2);
+        }
+
+        #lean-in-btn:hover {
+            background: linear-gradient(135deg, rgba(168, 28, 37, 0.9) 0%, rgba(120, 13, 22, 0.95) 100%);
+            box-shadow: 0 0 10px rgba(168, 28, 37, 0.5), inset 0 0 8px rgba(207, 168, 98, 0.4);
+            color: #fff;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* THEATER AUDITORIUM VIEWPORT */
+        #theater-view {
+            position: absolute;
+            top: var(--top-bar-height);
+            left: 0;
+            right: 0;
+            bottom: var(--bottom-bar-height);
+            display: flex;
+            flex-direction: column;
+            background: #000;
+            overflow: hidden;
+            perspective: 1000px;
+        }
+
+        /* Top Cinema Valance / Pelmet */
+        #theater-valance {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 18px;
+            background: linear-gradient(180deg, 
+                #1b0305 0%, 
+                var(--velvet-red) 35%, 
+                var(--velvet-bright) 55%, 
+                var(--velvet-red-deep) 90%, 
+                #000 100%);
+            box-shadow: 0 6px 16px rgba(0,0,0,0.95);
+            z-index: 60;
+            border-bottom: none;
+        }
+
+        /* Main Stage Container */
+        #stage-container {
+            position: relative;
+            flex: 1;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #000;
+            overflow: hidden;
+            z-index: 10;
+        }
+
+        /* Central Cinema Projection Screen Box */
+        #cinema-screen-wrapper {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--screen-bg);
+            overflow: hidden;
+            box-shadow: 
+                0 0 50px rgba(0,0,0,1),
+                inset 0 0 40px rgba(0,0,0,0.95);
+            z-index: 10;
+        }
+
+        #cinema-screen-wrapper::before,
+        #cinema-screen-wrapper::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            width: 45px;
+            pointer-events: none;
+            z-index: 35;
+        }
+
+        #cinema-screen-wrapper::before {
+            left: 0;
+            box-shadow: inset 35px 0 45px rgba(0,0,0,0.98);
+        }
+
+        #cinema-screen-wrapper::after {
+            right: 0;
+            box-shadow: inset -35px 0 45px rgba(0,0,0,0.98);
+        }
+
+        #main-video {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            background-color: #000;
+            z-index: 15;
+        }
+
+        /* BRANDED SCREEN PLACEHOLDER */
+        #starlight-screen-placeholder {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(circle at 50% 48%, #1c1514 0%, #0d0a09 60%, #040303 100%);
+            z-index: 20;
+            pointer-events: none;
+            transition: opacity 1.2s ease-in-out;
+        }
+
+        .screen-logo-svg {
+            width: 140px;
+            height: 126px;
+            fill: var(--gold-accent);
+            filter: drop-shadow(0 0 20px rgba(207, 168, 98, 0.45)) drop-shadow(0 4px 10px rgba(0,0,0,0.9));
+            margin-bottom: 22px;
+        }
+
+        .screen-brand-text {
+            font-family: 'Federo', Georgia, serif;
+            font-size: 2.1rem;
+            letter-spacing: 0.32em;
+            text-transform: uppercase;
+            color: var(--gold-accent);
+            text-shadow: 0 0 15px rgba(207, 168, 98, 0.5), 0 2px 6px #000;
+            margin-top: 5px;
+        }
+
+        .screen-sub-text {
+            font-family: 'Federo', sans-serif;
+            font-size: 0.82rem;
+            letter-spacing: 0.28em;
+            text-transform: uppercase;
+            color: #b59f80;
+            margin-top: 8px;
+            opacity: 0.85;
+        }
+
+        /* LAYER 1: INNER DYNAMIC TRAILING CURTAINS */
+        .curtain-inner {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            width: 50%;
+            z-index: 30;
+            pointer-events: none;
+            background: repeating-linear-gradient(
+                90deg,
+                #140203 0px,
+                #280305 10px,
+                #640910 24px,
+                #9e1720 32px,
+                #50060d 42px,
+                #140203 54px
+            );
+            transition: width 1.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            will-change: width;
+            filter: drop-shadow(0 14px 12px rgba(0,0,0,0.95));
+            border: none;
+        }
+
+        .curtain-inner.left {
+            left: 0;
+            box-shadow: 18px 0 35px rgba(0,0,0,0.95), inset -15px 0 25px rgba(0,0,0,0.9);
+            clip-path: polygon(
+                0% 0%, 100% 0%,
+                100% calc(100% - 3.5px),
+                95% 100%, 90% calc(100% - 3.5px), 85% 100%, 80% calc(100% - 3.5px),
+                75% 100%, 70% calc(100% - 3.5px), 65% 100%, 60% calc(100% - 3.5px),
+                55% 100%, 50% calc(100% - 3.5px), 45% 100%, 40% calc(100% - 3.5px),
+                35% 100%, 30% calc(100% - 3.5px), 25% 100%, 20% calc(100% - 3.5px),
+                15% 100%, 10% calc(100% - 3.5px), 5% 100%, 0% calc(100% - 3.5px)
+            );
+        }
+
+        .curtain-inner.right {
+            right: 0;
+            box-shadow: -18px 0 35px rgba(0,0,0,0.95), inset 15px 0 25px rgba(0,0,0,0.9);
+            clip-path: polygon(
+                0% 0%, 100% 0%,
+                100% calc(100% - 3.5px),
+                95% 100%, 90% calc(100% - 3.5px), 85% 100%, 80% calc(100% - 3.5px),
+                75% 100%, 70% calc(100% - 3.5px), 65% 100%, 60% calc(100% - 3.5px),
+                55% 100%, 50% calc(100% - 3.5px), 45% 100%, 40% calc(100% - 3.5px),
+                35% 100%, 30% calc(100% - 3.5px), 25% 100%, 20% calc(100% - 3.5px),
+                15% 100%, 10% calc(100% - 3.5px), 5% 100%, 0% calc(100% - 3.5px)
+            );
+        }
+
+        /* LAYER 2: 3D PERSPECTIVE WALL CURTAINS */
+        .curtain-wall {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            width: 140px;
+            z-index: 50;
+            pointer-events: none;
+            background: repeating-linear-gradient(
+                90deg,
+                #1a0204 0px,
+                #3a0408 12px,
+                #850f19 28px,
+                #bd222c 36px,
+                #6b0b13 48px,
+                #1a0204 60px
+            );
+            transform-style: preserve-3d;
+            filter: drop-shadow(0 16px 14px rgba(0,0,0,0.98));
+            border: none;
+        }
+
+        .curtain-wall::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            pointer-events: none;
+        }
+
+        .curtain-wall.left {
+            left: 0;
+            box-shadow: 
+                32px 0 40px rgba(0, 0, 0, 0.98),
+                inset -15px 0 25px rgba(0, 0, 0, 0.85);
+            clip-path: polygon(
+                0% 0%, 100% 0%,
+                100% calc(100% - 110px),
+                92% calc(100% - 103px),
+                86% calc(100% - 106px),
+                78% calc(100% - 94px),
+                72% calc(100% - 98px),
+                64% calc(100% - 86px),
+                58% calc(100% - 90px),
+                50% calc(100% - 78px),
+                44% calc(100% - 82px),
+                36% calc(100% - 70px),
+                30% calc(100% - 74px),
+                22% calc(100% - 62px),
+                16% calc(100% - 65px),
+                8% calc(100% - 53px),
+                0% 100%
+            );
+        }
+
+        .curtain-wall.left::after {
+            background: linear-gradient(90deg, 
+                rgba(0, 0, 0, 0.96) 0%, 
+                rgba(0, 0, 0, 0.82) 30%, 
+                rgba(0, 0, 0, 0.45) 65%, 
+                transparent 100%);
+        }
+
+        .curtain-wall.right {
+            right: 0;
+            box-shadow: 
+                -32px 0 40px rgba(0, 0, 0, 0.98),
+                inset 15px 0 25px rgba(0, 0, 0, 0.85);
+            clip-path: polygon(
+                0% 0%, 100% 0%,
+                100% 100%,
+                92% calc(100% - 53px),
+                84% calc(100% - 65px),
+                78% calc(100% - 62px),
+                70% calc(100% - 74px),
+                64% calc(100% - 70px),
+                56% calc(100% - 82px),
+                50% calc(100% - 78px),
+                42% calc(100% - 90px),
+                36% calc(100% - 86px),
+                28% calc(100% - 98px),
+                22% calc(100% - 94px),
+                14% calc(100% - 106px),
+                8% calc(100% - 103px),
+                0% calc(100% - 110px)
+            );
+        }
+
+        .curtain-wall.right::after {
+            background: linear-gradient(-90deg, 
+                rgba(0, 0, 0, 0.96) 0%, 
+                rgba(0, 0, 0, 0.82) 30%, 
+                rgba(0, 0, 0, 0.45) 65%, 
+                transparent 100%);
+        }
+
+        /* Ambient Shadows from viewport sides */
+        #theater-view::before,
+        #theater-view::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            width: 170px;
+            pointer-events: none;
+            z-index: 55;
+        }
+
+        #theater-view::before {
+            left: 0;
+            background: linear-gradient(90deg, 
+                rgba(0, 0, 0, 0.95) 0%, 
+                rgba(0, 0, 0, 0.70) 40%, 
+                rgba(0, 0, 0, 0.25) 75%, 
+                transparent 100%);
+        }
+
+        #theater-view::after {
+            right: 0;
+            background: linear-gradient(-90deg, 
+                rgba(0, 0, 0, 0.95) 0%, 
+                rgba(0, 0, 0, 0.70) 40%, 
+                rgba(0, 0, 0, 0.25) 75%, 
+                transparent 100%);
+        }
+
+        /* Intermission / Policy Bumper Badge */
+        #reel-badge {
+            position: absolute;
+            top: 20px;
+            right: 25px;
+            padding: 6px 14px;
+            background: rgba(18, 10, 6, 0.88);
+            border: 1px solid var(--gold-accent);
+            border-radius: 4px;
+            color: var(--gold-accent);
+            font-size: 0.75rem;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.8);
+            display: none;
+            z-index: 45;
+            animation: pulseFade 2.5s infinite ease-in-out;
+        }
+
+        @keyframes pulseFade {
+            0%, 100% { opacity: 0.75; }
+            50% { opacity: 1; }
+        }
+
+        /* 3D THEATER FLOOR STAGE (Z-INDEX 25) */
+        #theater-floor {
+            position: relative;
+            height: 110px;
+            width: 100%;
+            background: linear-gradient(180deg, #070709 0%, #030304 70%, #000000 100%);
+            border-top: 2px solid #000;
+            box-shadow: 0 -12px 35px rgba(0,0,0,0.98), inset 0 1px 0 rgba(207, 168, 98, 0.18);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 40px;
+            perspective: 600px;
+            overflow: hidden;
+            z-index: 25;
+        }
+
+        #theater-floor::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 25px;
+            background: linear-gradient(180deg, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.4) 60%, transparent 100%);
+            pointer-events: none;
+            z-index: 8;
+        }
+
+        #theater-floor::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(ellipse at 50% 0%, rgba(120, 13, 22, 0.16) 0%, transparent 75%),
+                repeating-linear-gradient(
+                    90deg,
+                    transparent 0px,
+                    transparent 80px,
+                    rgba(255, 255, 255, 0.015) 81px
+                );
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        /* Floor Reflection Canvas */
+        #floor-reflection-canvas {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%) perspective(500px) rotateX(45deg) scaleY(0.75);
+            transform-origin: top center;
+            width: 90%;
+            height: 160px;
+            opacity: 0.15;
+            filter: blur(100px);
+            pointer-events: none;
+            z-index: 2;
+            transition: opacity 0.8s ease;
+        }
+
+        /* Painted text projection onto floor */
+        .floor-marquee {
+            width: 50%;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            box-sizing: border-box;
+            transform-style: preserve-3d;
+            z-index: 10;
+        }
+
+        #now-showing-marquee {
+            padding-left: 110px;
+            padding-right: 25px;
+            transform: perspective(450px) rotateX(25deg) skewX(-16deg) scaleY(1.05);
+            transform-origin: left bottom;
+        }
+
+        #up-next-marquee {
+            padding-right: 110px;
+            padding-left: 25px;
+            align-items: flex-end;
+            text-align: right;
+            transform: perspective(450px) rotateX(25deg) skewX(16deg) scaleY(1.05);
+            transform-origin: right bottom;
+        }
+
+        .marquee-label {
+            font-family: "Century Gothic", -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+            font-weight: 400;
+            font-style: normal;
+            font-size: 0.85rem;
+            letter-spacing: 0.22em;
+            text-transform: uppercase;
+            color: var(--text-dark-red);
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+            margin-bottom: 2px;
+            opacity: 0.9;
+        }
+
+        /* Floor Marquee Link with Clickable Anchor */
+        .marquee-title-link {
+            text-decoration: none;
+            color: inherit;
+            display: inline-block;
+            max-width: 100%;
+            cursor: pointer;
+        }
+
+        .marquee-title {
+            font-family: "Century Gothic", -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+            font-weight: 700;
+            font-style: italic;
+            font-size: 1.35rem;
+            letter-spacing: 0.10em;
+            color: var(--text-dark-red);
+            text-shadow: 0 0 1px rgba(143, 27, 36, 0.8), 0 2px 4px rgba(0, 0, 0, 0.9);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 100%;
+            transition: color 0.3s ease, text-shadow 0.3s ease;
+        }
+
+        .marquee-title-link:hover .marquee-title,
+        .marquee-title-link:focus .marquee-title {
+            color: var(--text-light-red);
+            text-shadow: 0 0 10px rgba(209, 48, 61, 0.6), 0 0 20px rgba(209, 48, 61, 0.3);
+        }
+
+        /* BOTTOM INPUT LEGEND BAR */
+        #bottom-legend-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: var(--bottom-bar-height);
+            background: linear-gradient(180deg, #110905 0%, #080402 100%);
+            border-top: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 24px;
+            z-index: 1000;
+            font-family: "Century Gothic", -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+            font-size: 0.65rem;
+            letter-spacing: 0.12em;
+            color: #b5aba0;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.85);
+            pointer-events: none;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .legend-key {
+            display: inline-block;
+            background: #25160d;
+            border: 1px solid rgba(207, 168, 98, 0.45);
+            border-radius: 2px;
+            padding: 0 4px;
+            font-size: 0.60rem;
+            font-weight: 700;
+            color: var(--gold-accent);
+            line-height: 1.3;
+        }
+
+        /* SPARTAN "LEAN IN" VIEW */
+        #lean-in-view {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: #000;
+            z-index: 5000;
+            overflow: hidden;
+        }
+
+        #lean-in-view video {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        #exit-lean-in {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            z-index: 5010;
+            padding: 6px 14px;
+            background: rgba(0,0,0,0.65);
+            border: 1px solid rgba(255,255,255,0.3);
+            border-radius: 4px;
+            color: #eee;
+            font-size: 0.8rem;
+            cursor: pointer;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            opacity: 0.25;
+            transition: opacity 0.25s, background-color 0.25s;
+            font-family: 'Federo', sans-serif;
+        }
+
+        #lean-in-view:hover #exit-lean-in,
+        #exit-lean-in:focus {
+            opacity: 1;
+            background: rgba(20, 10, 8, 0.85);
+            border-color: var(--gold-accent);
+        }
+
+        /* MOVIE INFO DRAWER WITH RUNTIME & TIMELINE TRACK */
+        #info-drawer {
+            position: absolute;
+            bottom: 120px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 65%;
+            max-width: 800px;
+            max-height: 42vh;
+            background: rgba(14, 8, 6, 0.94);
+            border: 1px solid var(--gold-accent);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.95);
+            padding: 20px 25px;
+            border-radius: 6px;
+            z-index: 600;
+            display: none;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            overflow-y: auto;
+        }
+
+        #info-drawer h3 {
+            margin: 0 0 8px 0;
+            color: var(--gold-accent);
+            font-size: 1.15rem;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+        }
+
+        #info-drawer h3 .runtime-tag {
+            color: #bfa47c;
+            font-size: 0.95rem;
+            font-weight: 400;
+            margin-left: 6px;
+        }
+
+        #info-drawer p {
+            margin: 0 0 14px 0;
+            color: #d8cfc5;
+            font-size: 0.85rem;
+            line-height: 1.6;
+        }
+
+        .info-timeline {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-family: "Century Gothic", sans-serif;
+            font-size: 0.75rem;
+            color: #d8cfc5;
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid rgba(216, 207, 197, 0.25);
+        }
+
+        .timeline-track {
+            flex: 1;
+            height: 3px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 2px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .timeline-progress {
+            height: 100%;
+            width: 0%;
+            background: #d8cfc5;
+            border-radius: 2px;
+        }
+
+        /* CUSTOM PAUSE MENU DRAWER */
+        #pause-menu-drawer {
+            position: absolute;
+            bottom: 120px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 58%;
+            max-width: 720px;
+            background: rgba(14, 8, 6, 0.96);
+            border: 1px solid var(--gold-accent);
+            box-shadow: 0 10px 40px rgba(0,0,0,0.98);
+            padding: 22px 28px;
+            border-radius: 6px;
+            z-index: 700;
+            display: none;
+            opacity: 0;
+            transition: opacity 0.25s ease;
+        }
+
+        .pause-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid rgba(207, 168, 98, 0.3);
+            padding-bottom: 10px;
+            margin-bottom: 16px;
+        }
+
+        .pause-title {
+            font-family: 'Federo', serif;
+            font-size: 1.25rem;
+            letter-spacing: 0.22em;
+            color: var(--gold-accent);
+            text-transform: uppercase;
+        }
+
+        .pause-nav-hint {
+            font-family: "Century Gothic", sans-serif;
+            font-size: 0.70rem;
+            letter-spacing: 0.12em;
+            color: #8c8379;
+        }
+
+        .pause-menu-row {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .menu-action-btn {
+            flex: 1;
+            padding: 10px 14px;
+            background: rgba(30, 18, 12, 0.85);
+            border: 1px solid rgba(207, 168, 98, 0.4);
+            border-radius: 4px;
+            color: #f2ece4;
+            font-family: 'Federo', sans-serif;
+            font-size: 0.90rem;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.18s ease;
+        }
+
+        .menu-action-btn:hover,
+        .menu-action-btn:focus {
+            background: rgba(120, 13, 22, 0.8);
+            border-color: var(--gold-accent);
+            color: #fff;
+            transform: translateY(-2px);
+        }
+
+        .slot-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .slot-card {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 16px;
+            background: rgba(22, 12, 8, 0.85);
+            border: 1px solid rgba(207, 168, 98, 0.35);
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.18s ease;
+        }
+
+        .slot-card:hover,
+        .slot-card:focus {
+            background: rgba(120, 13, 22, 0.7);
+            border-color: var(--gold-accent);
+        }
+
+        .slot-label {
+            font-family: 'Federo', serif;
+            font-size: 0.95rem;
+            color: var(--gold-accent);
+            letter-spacing: 0.12em;
+        }
+
+        .slot-details {
+            font-family: "Century Gothic", sans-serif;
+            font-size: 0.78rem;
+            color: #ccc3b8;
+            max-width: 60%;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .slot-badge-empty {
+            font-style: italic;
+            color: #7d756d;
+        }
+
+        #confirm-modal {
+            display: none;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 440px;
+            background: #140807;
+            border: 1px solid var(--gold-accent);
+            box-shadow: 0 0 50px rgba(0,0,0,0.95);
+            padding: 20px;
+            border-radius: 6px;
+            z-index: 850;
+            text-align: center;
+        }
+
+        #confirm-modal p {
+            font-family: "Century Gothic", sans-serif;
+            font-size: 0.85rem;
+            color: #f2ece4;
+            line-height: 1.5;
+            margin: 0 0 16px 0;
+        }
+
+        .modal-btn-row {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        #json-import-input {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- TOP FRAMING BAR -->
+    <header id="top-framing-bar">
+        <div class="branding">
+            <svg class="branding-icon-svg" viewBox="0 0 656.24 591.24">
+                <polygon points="0 330.38 189.07 391.81 189.07 590.61 305.93 429.78 495 491.21 272.48 330.38 495 169.54 305.93 230.97 189.07 70.14 189.07 268.94 0 330.38"/>
+                <polygon points="548.24 291.58 514.49 299.34 545.78 352.62 536.99 423.48 564.6 388.71 596.4 462.27 584.45 352.62 615.74 284.85 581.99 283.82 570.74 190.72 548.24 291.58"/>
+                <path d="M297.55,330.37c119.56,86.95,239.12,173.91,358.69,260.86v-53.86s0-95.17,0-95.17v-98s0-121.34,0-121.34v-59.67s0-30.81,0-30.81v-62.86c-119.56,86.95-239.13,173.91-358.69,260.86ZM638.24,555.37l-135-100.86v-248.28s135-100.86,135-100.86v450Z"/>
+            </svg>
+            <span>STARLIGHT CINEMAS</span>
+        </div>
+
+        <nav id="playback-controls" aria-label="Playback Controls">
+            <button id="ctrl-prev" class="bar-btn" title="Previous Movie (Gamepad LB / Left Arrow)" tabindex="1">&laquo; Prev</button>
+            <button id="ctrl-play-pause" class="bar-btn" title="Play/Pause (Gamepad A / Space)" tabindex="2">&#9646;&#9646; Pause</button>
+            <div id="live-indicator-btn" class="bar-btn"><span class="live-led-dot"></span> LIVE</div>
+            <button id="ctrl-next" class="bar-btn" title="Next Movie (Gamepad RB / Right Arrow)" tabindex="3">Next &raquo;</button>
+            <button id="ctrl-mute" class="bar-btn" title="Mute/Unmute (Gamepad Y / M)" tabindex="4">Sound On</button>
+            <button id="ctrl-info" class="bar-btn" title="Cinema Info (Gamepad X / I)" tabindex="5">Info</button>
+        </nav>
+
+        <div class="header-right">
+            <button id="mode-toggle-btn" class="bar-btn" title="Toggle Broadcast Mode (L / Gamepad Y+LB)" tabindex="6">MODE: <span id="mode-label" class="mode-status-highlight">LIVE</span></button>
+            <button id="lean-in-btn" class="bar-btn" title="Spartan View (F / Gamepad Select)" tabindex="7">LEAN IN</button>
+        </div>
+    </header>
+
+    <!-- MAIN THEATER AUDITORIUM VIEW -->
+    <main id="theater-view">
+        <div id="theater-valance"></div>
+        
+        <!-- LAYER 2: 3D Stacked Wall Curtains -->
+        <div class="curtain-wall left"></div>
+        <div class="curtain-wall right"></div>
+
+        <!-- MAIN STAGE -->
+        <div id="stage-container">
+            <!-- LAYER 1: Dynamic Aspect-Ratio Matting Curtains -->
+            <div id="curtain-inner-left" class="curtain-inner left"></div>
+            
+            <div id="cinema-screen-wrapper">
+                <!-- Starlight Cinema placeholder (Front & Center) -->
+                <div id="starlight-screen-placeholder">
+                    <svg class="screen-logo-svg" viewBox="0 0 656.24 591.24">
+                        <polygon points="0 330.38 189.07 391.81 189.07 590.61 305.93 429.78 495 491.21 272.48 330.38 495 169.54 305.93 230.97 189.07 70.14 189.07 268.94 0 330.38"/>
+                        <polygon points="548.24 291.58 514.49 299.34 545.78 352.62 536.99 423.48 564.6 388.71 596.4 462.27 584.45 352.62 615.74 284.85 581.99 283.82 570.74 190.72 548.24 291.58"/>
+                        <path d="M297.55,330.37c119.56,86.95,239.12,173.91,358.69,260.86v-53.86s0-95.17,0-95.17v-98s0-121.34,0-121.34v-59.67s0-30.81,0-30.81v-62.86c-119.56,86.95-239.13,173.91-358.69,260.86ZM638.24,555.37l-135-100.86v-248.28s135-100.86,135-100.86v450Z"/>
+                    </svg>
+                    <div class="screen-brand-text">STARLIGHT CINEMAS</div>
+                    <div class="screen-sub-text">Classic Motion Picture Presentation</div>
+                </div>
+
+                <video id="main-video" playsinline disablePictureInPicture></video>
+                <div id="reel-badge">Cinema Policy & Concessions</div>
+            </div>
+
+            <!-- LAYER 1: Dynamic Aspect-Ratio Matting Curtains -->
+            <div id="curtain-inner-right" class="curtain-inner right"></div>
+        </div>
+
+        <!-- 3D THEATER FLOOR STAGE -->
+        <footer id="theater-floor">
+            <canvas id="floor-reflection-canvas" width="640" height="160"></canvas>
+
+            <div id="now-showing-marquee" class="floor-marquee">
+                <div class="marquee-label">NOW SHOWING:</div>
+                <a id="now-showing-link" class="marquee-title-link" href="#" target="_blank" rel="noopener noreferrer" title="View Source on Archive.org">
+                    <div id="now-showing-title" class="marquee-title">Locating Feature Presentation...</div>
+                </a>
+            </div>
+
+            <div id="up-next-marquee" class="floor-marquee">
+                <div class="marquee-label">UP NEXT:</div>
+                <a id="up-next-link" class="marquee-title-link" href="#" target="_blank" rel="noopener noreferrer" title="View Source on Archive.org">
+                    <div id="up-next-title" class="marquee-title">Preparing Reel...</div>
+                </a>
+            </div>
+        </footer>
+    </main>
+
+    <!-- BOTTOM INPUT LEGEND BAR -->
+    <footer id="bottom-legend-bar">
+        <div class="legend-item"><span class="legend-key">&#9664; &#9654;</span> Skip / Nav</div>
+        <div class="legend-item"><span class="legend-key">OK / Space</span> Play / Pause</div>
+        <div class="legend-item"><span class="legend-key">L</span> Toggle Live</div>
+        <div class="legend-item"><span class="legend-key">F / Select</span> Lean In</div>
+        <div class="legend-item"><span class="legend-key">I / (X)</span> Info</div>
+        <div class="legend-item"><span class="legend-key">M / (Y)</span> Sound</div>
+    </footer>
+
+    <!-- SPARTAN "LEAN IN" VIEW -->
+    <div id="lean-in-view">
+        <video id="spartan-video" playsinline controls disablePictureInPicture></video>
+        <button id="exit-lean-in" tabindex="10">&larr; Return to Cinema</button>
+    </div>
+
+    <!-- MOVIE INFO DRAWER WITH RUNTIME & TIMELINE TRACK -->
+    <aside id="info-drawer">
+        <h3 id="info-title">Feature Film <span id="info-runtime" class="runtime-tag"></span></h3>
+        <p id="info-body">Archive metadata loading...</p>
+        <div class="info-timeline">
+            <span id="timeline-current">0:00</span>
+            <div class="timeline-track">
+                <div id="timeline-bar" class="timeline-progress"></div>
+            </div>
+            <span id="timeline-remaining">-0:00</span>
+        </div>
+    </aside>
+
+    <!-- CUSTOM PAUSE MENU DRAWER -->
+    <aside id="pause-menu-drawer">
+        <div class="pause-header">
+            <span id="pause-panel-title" class="pause-title">PLAYBACK PAUSED</span>
+            <span id="pause-nav-hint" class="pause-nav-hint">SELECT OPTION &bull; [ESC / B] RESUME</span>
+        </div>
+
+        <div id="pause-main-menu" class="pause-menu-row">
+            <button id="btn-menu-save" class="menu-action-btn" tabindex="20">Save</button>
+            <button id="btn-menu-load" class="menu-action-btn" tabindex="21">Load</button>
+            <button id="btn-menu-export" class="menu-action-btn" tabindex="22">Export / Import</button>
+        </div>
+
+        <div id="pause-submenu-slots" style="display: none;">
+            <div id="slots-container" class="slot-list"></div>
+            <div style="margin-top: 14px; display: flex; justify-content: space-between;">
+                <button id="btn-slots-back" class="bar-btn" tabindex="30">&larr; Back</button>
+                <button id="btn-slots-export-file" class="bar-btn" style="display: none;" tabindex="31">Export JSON File</button>
+                <button id="btn-slots-import-file" class="bar-btn" style="display: none;" tabindex="32">Import JSON File</button>
+            </div>
+        </div>
+    </aside>
+
+    <!-- CONFIRMATION OVERWRITE MODAL -->
+    <div id="confirm-modal">
+        <p id="confirm-modal-text">Slot already contains saved playback data. Overwrite with current session?</p>
+        <div class="modal-btn-row">
+            <button id="confirm-modal-yes" class="bar-btn" style="background: rgba(120, 13, 22, 0.8);" tabindex="40">Overwrite</button>
+            <button id="confirm-modal-no" class="bar-btn" tabindex="41">Cancel</button>
+        </div>
+    </div>
+
+    <!-- Hidden file input for JSON import -->
+    <input type="file" id="json-import-input" accept=".json,application/json">
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            if (window.location.search.includes('fbclid')) {
+                const cleanUrl = window.location.href.split('?')[0];
+                window.history.replaceState(null, '', cleanUrl);
+            }
+
+            // DOM Elements
+            const mainVideo = document.getElementById('main-video');
+            const spartanVideo = document.getElementById('spartan-video');
+            const leanInView = document.getElementById('lean-in-view');
+            const exitLeanInBtn = document.getElementById('exit-lean-in');
+            const leanInBtn = document.getElementById('lean-in-btn');
+            
+            const stageContainer = document.getElementById('stage-container');
+            const curtainInnerLeft = document.getElementById('curtain-inner-left');
+            const curtainInnerRight = document.getElementById('curtain-inner-right');
+            const screenPlaceholder = document.getElementById('starlight-screen-placeholder');
+            const reflectionCanvas = document.getElementById('floor-reflection-canvas');
+            const reflectionCtx = reflectionCanvas.getContext('2d');
+
+            const nowShowingTitle = document.getElementById('now-showing-title');
+            const nowShowingLink = document.getElementById('now-showing-link');
+            const upNextTitle = document.getElementById('up-next-title');
+            const upNextLink = document.getElementById('up-next-link');
+
+            const reelBadge = document.getElementById('reel-badge');
+            const infoDrawer = document.getElementById('info-drawer');
+            const infoTitle = document.getElementById('info-title');
+            const infoRuntime = document.getElementById('info-runtime');
+            const infoBody = document.getElementById('info-body');
+            const timelineCurrent = document.getElementById('timeline-current');
+            const timelineRemaining = document.getElementById('timeline-remaining');
+            const timelineBar = document.getElementById('timeline-bar');
+
+            // Pause Menu Elements
+            const pauseMenuDrawer = document.getElementById('pause-menu-drawer');
+            const pausePanelTitle = document.getElementById('pause-panel-title');
+            const pauseNavHint = document.getElementById('pause-nav-hint');
+            const pauseMainMenu = document.getElementById('pause-main-menu');
+            const pauseSubmenuSlots = document.getElementById('pause-submenu-slots');
+            const slotsContainer = document.getElementById('slots-container');
+            const btnMenuSave = document.getElementById('btn-menu-save');
+            const btnMenuLoad = document.getElementById('btn-menu-load');
+            const btnMenuExport = document.getElementById('btn-menu-export');
+            const btnSlotsBack = document.getElementById('btn-slots-back');
+            const btnSlotsExportFile = document.getElementById('btn-slots-export-file');
+            const btnSlotsImportFile = document.getElementById('btn-slots-import-file');
+            const confirmModal = document.getElementById('confirm-modal');
+            const confirmModalYes = document.getElementById('confirm-modal-yes');
+            const confirmModalNo = document.getElementById('confirm-modal-no');
+            const jsonImportInput = document.getElementById('json-import-input');
+
+            // Header Controls
+            const ctrlPrev = document.getElementById('ctrl-prev');
+            const ctrlPlayPause = document.getElementById('ctrl-play-pause');
+            const liveIndicatorBtn = document.getElementById('live-indicator-btn');
+            const ctrlNext = document.getElementById('ctrl-next');
+            const ctrlMute = document.getElementById('ctrl-mute');
+            const ctrlInfo = document.getElementById('ctrl-info');
+            const modeToggleBtn = document.getElementById('mode-toggle-btn');
+            const modeLabel = document.getElementById('mode-label');
+
+            const focusableElements = [
+                ctrlPrev, ctrlPlayPause, ctrlNext, ctrlMute, ctrlInfo, modeToggleBtn, leanInBtn
+            ];
+            let currentFocusIndex = 1;
+
+            // State management
+            let currentMode = 'live'; // 'live' | 'solo'
+            let activeVideo = mainVideo;
+            let currentQueue = [];
+            let currentIndex = 0;
+            let isTransitioning = false;
+            let infoHideTimer = null;
+            let leanInInvokedFullscreen = false;
+            let curtainsOpened = false;
+            let activeSubmenuMode = null;
+            let pendingImportSlot = null;
+            const prerollDurationBounds = { min: 15, max: 150 };
+
+            // Saved Solo State for Mode Toggling
+            let savedSoloState = null;
+
+            // Live Synchronization Settings & Network Clock Offset
+            let networkTimeOffsetMs = 0;
+            let liveSchedConfig = {
+                seed: 19401225,
+                epoch: "2026-01-01T00:00:00Z",
+                inserts: []
+            };
+
+            // 1. CLASSIC AMERICAN SOUND MOVIEGOING CANON (Pre-computed runtimes in seconds)
+            const CURATED_FEATURE_FILMS = [
+                { id: 'his_girl_friday', title: 'His Girl Friday (1940)', year: 1940, length: 5504 },
+                { id: 'TheStranger_0', title: 'The Stranger (1946)', year: 1946, length: 5472 },
+                { id: 'the-lady-vanishes-1938', title: 'The Lady Vanishes (1938)', year: 1938, length: 5760 },
+                { id: 'my_favorite_brunette', title: 'My Favorite Brunette (1947)', year: 1947, length: 5212 },
+                { id: 'house_on_haunted_hill_ipod', title: 'House on Haunted Hill (1959)', year: 1959, length: 4483 },
+                { id: 'suddenly', title: 'Suddenly (1954)', year: 1954, length: 4620 },
+                { id: 'ScarletStreet', title: 'Scarlet Street (1945)', year: 1945, length: 6120 },
+                { id: 'Detour', title: 'Detour (1945)', year: 1945, length: 4080 },
+                { id: 'doa_ipod', title: 'D.O.A. (1949)', year: 1949, length: 4980 },
+                { id: 'Hitch_Hiker', title: 'The Hitch-Hiker (1953)', year: 1953, length: 4260 },
+                { id: 'kansascityconfidencial', title: 'Kansas City Confidential (1952)', year: 1952, length: 5940 },
+                { id: 'He_Walked_By_Night.avi', title: 'He Walked by Night (1948)', year: 1948, length: 4740 },
+                { id: 'Charade_1953', title: 'Charade (1963)', year: 1963, length: 6780 },
+                { id: 'Night.Of.The.Living.Dead_1080p', title: 'Night of the Living Dead (1968)', year: 1968, length: 5760 },
+                { id: 'CarnivalofSouls', title: 'Carnival of Souls (1962)', year: 1962, length: 4980 },
+                { id: 'The_Little_Shop_of_Horrors.mpeg', title: 'The Little Shop of Horrors (1960)', year: 1960, length: 4320 },
+                { id: 'Mclintock.avi', title: 'McLintock! (1963)', year: 1963, length: 7595 },
+                { id: 'Cyrano_DeBergerac', title: 'Cyrano de Bergerac (1950)', year: 1950, length: 6720 },
+                { id: 'dressed_to_kill', title: 'Dressed to Kill (1946)', year: 1946, length: 4320 },
+                { id: 'gullivers_travels1939', title: "Gulliver's Travels (1939)", year: 1939, length: 4560 },
+                { id: 'white_zombie', title: 'White Zombie (1932)', year: 1932, length: 4020 },
+                { id: 'PennySerenade', title: 'Penny Serenade (1941)', year: 1941, length: 7140 },
+                { id: 'royal_wedding', title: 'Royal Wedding (1951)', year: 1951, length: 5580 }
+            ];
+
+            // 2. VINTAGE POLICY & CONCESSIONS BUMPERS ONLY
+            const VINTAGE_POLICY_CONCESSION_REELS = [
+                { id: 'SnackBarArtDeco', title: 'Art Deco Concessions & Snack Bar', length: 35.5 },
+                { id: 'Intermission2', title: 'Drive-In Intermission: Refreshment Time', length: 35.0 },
+                { id: 'Intermission4bCircus', title: 'Circus Intermission & Refreshment Reel', length: 53.1 },
+                { id: 'Intermission4aCircus', title: 'Circus Snack Stand Intermission', length: 29.6 },
+                { id: 'Intermission3CokePainter', title: 'Theater Courtesy & Intermission Clock', length: 56.1 },
+                { id: 'SnackBarCircus', title: 'Circus Concessions & Popcorn Special', length: 30.0 },
+                { id: 'SnackBarRicos', title: 'Snack Bar: Fresh Nachos & Refreshments', length: 44.5 },
+                { id: 'SnackBarCastleberryBarbeque', title: 'Lobby Concessions: Sandwiches & Soda', length: 36.5 },
+                { id: 'SnackBarCartoonSpace', title: 'Retro Animated Concessions In Space', length: 36.0 },
+                { id: 'Intermission1', title: 'Vintage Intermission Countdown Clock', length: 37.8 },
+                { id: 'Drive-inSnackBarAd', title: 'Theater Refreshment Stand Announcement', length: 63.0 },
+                { id: 'DriveInPopcornItalian', title: 'Hot Buttered Popcorn Concessions Reel', length: 26.7 },
+                { id: 'Drive-inWelcomeBw', title: 'Welcome to the Theater: House Policy & Courtesy', length: 113.8 },
+                { id: 'Drive-inWelcomeToTheDrive-in', title: 'Welcome To The Cinema Presentation', length: 62.7 },
+                { id: 'DriveIn-Showtime-Sparkle', title: 'Showtime Curtain Call & Policy Announcement', length: 32.4 },
+                { id: 'AnnoucForYoungLovers', title: 'Theater Policy & Intermission Courtesy', length: 26.1 },
+                { id: 'Three-Musketeers-Commercial-1', title: 'Vintage Lobby Concession: Chocolate Bar Special', length: 63.0 },
+                { id: 'ShastaSodaCommercial-Frankenstein', title: 'Thirst Quencher: Classic Refreshment Bumper', length: 56.4 },
+                { id: 'Intermission6bw', title: 'Classic Black & White Intermission Clock', length: 53.1 }
+            ];
+
+            const UNWANTED_TERMS = [
+                'hitler', 'fuehrer', 'fuhrer', 'winterhilfswerk', 'nazi', 'propaganda', 
+                'third reich', 'goebbels', 'swastika', 'fascist', 'reichstag', 'speech',
+                'nudist', 'nudism', 'sex madness', 'erotic', 'porn', 'striptease',
+                'home movie', 'test reel', 'trailer', 'trailers'
+            ];
+
+            function isProhibitedContent(meta) {
+                if (!meta) return true;
+                const yr = parseInt(meta.year || meta.date || 0, 10);
+                if (yr > 1991 || (yr > 0 && yr < 1928)) return true;
+
+                const corpus = (
+                    (meta.identifier || '') + ' ' + 
+                    (meta.title || '') + ' ' + 
+                    (Array.isArray(meta.description) ? meta.description.join(' ') : (meta.description || '')) + ' ' + 
+                    (Array.isArray(meta.subject) ? meta.subject.join(' ') : (meta.subject || ''))
+                ).toLowerCase();
+
+                return UNWANTED_TERMS.some(term => corpus.includes(term));
+            }
+
+            function parseDuration(lengthStr) {
+                if (!lengthStr) return 0;
+                if (typeof lengthStr === 'number') return lengthStr;
+                const parts = lengthStr.toString().split(':').reverse();
+                let seconds = 0;
+                try {
+                    if (parts[0]) seconds += parseFloat(parts[0]);
+                    if (parts[1]) seconds += parseInt(parts[1], 10) * 60;
+                    if (parts[2]) seconds += parseInt(parts[2], 10) * 3600;
+                } catch (e) {
+                    return 0;
+                }
+                return isNaN(seconds) ? 0 : seconds;
+            }
+
+            function formatTime(seconds) {
+                if (isNaN(seconds) || seconds < 0) seconds = 0;
+                const h = Math.floor(seconds / 3600);
+                const m = Math.floor((seconds % 3600) / 60);
+                const s = Math.floor(seconds % 60);
+                if (h > 0) {
+                    return `${h}:${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+                }
+                return `${m}:${s.toString().padStart(2, '0')}`;
+            }
+
+            // 3. DETERMINISTIC PROCEDURAL SCHEDULE ENGINE (Mulberry32 PRNG)
+            class Mulberry32 {
+                constructor(seed) {
+                    this.s = seed >>> 0;
+                }
+                next() {
+                    this.s = (this.s + 0x6D2B79F5) >>> 0;
+                    let t = this.s;
+                    t = Math.imul(t ^ (t >>> 15), t | 1);
+                    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+                    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+                }
+            }
+
+            // Network Time Sync
+            async function syncNetworkTime() {
+                try {
+                    const startReq = Date.now();
+                    const res = await fetch('https://timeapi.io/api/time/current/zone?timeZone=UTC', { cache: 'no-store' });
+                    if (res.ok) {
+                        const data = await res.json();
+                        const serverTime = new Date(data.dateTime + 'Z').getTime();
+                        const rtt = Date.now() - startReq;
+                        networkTimeOffsetMs = (serverTime + (rtt / 2)) - Date.now();
+                        console.log(`Synchronized with TimeAPI: offset = ${networkTimeOffsetMs}ms (RTT ${rtt}ms)`);
+                    }
+                } catch (e) {
+                    console.warn("TimeAPI sync timed out or failed; using local system clock.");
+                }
+            }
+
+            function getSynchronizedNowMs() {
+                return Date.now() + networkTimeOffsetMs;
+            }
+
+            // Fetch live-sched.json config (if published)
+            async function fetchLiveScheduleConfig() {
+                try {
+                    const res = await fetch(`live-sched.json?_cb=${Date.now()}`, { cache: 'no-store' });
+                    if (res.ok) {
+                        const json = await res.json();
+                        if (json && json.seed) {
+                            liveSchedConfig = json;
+                            console.log("Loaded custom live-sched.json config:", liveSchedConfig);
+                        }
+                    }
+                } catch(e) {
+                    console.log("No custom live-sched.json found; running procedural broadcast.");
+                }
+            }
+
+            // Calculate live procedural program at given real-world time
+            function getLiveProgramAt(timestampMs, hoursAhead = 14) {
+                const epochMs = new Date(liveSchedConfig.epoch || "2026-01-01T00:00:00Z").getTime();
+                const seed = liveSchedConfig.seed || 19401225;
+                const rng = new Mulberry32(seed);
+
+                let cursorMs = epochMs;
+                const windowStart = timestampMs - (15 * 60 * 1000);
+                const windowEnd = timestampMs + (hoursAhead * 3600 * 1000);
+
+                const recentMovies = [];
+                let step = 0;
+                let activeProgram = null;
+                const queueAhead = [];
+
+                while (cursorMs < windowEnd) {
+                    const isMovie = (step % 2 === 0);
+                    step++;
+
+                    if (isMovie) {
+                        const candidates = CURATED_FEATURE_FILMS.filter(m => !recentMovies.includes(m.id));
+                        const pool = candidates.length > 0 ? candidates : CURATED_FEATURE_FILMS;
+                        const idx = Math.floor(rng.next() * pool.length);
+                        const chosen = pool[idx];
+
+                        recentMovies.push(chosen.id);
+                        if (recentMovies.length > 6) recentMovies.shift();
+
+                        const durationMs = chosen.length * 1000;
+                        const itemEndMs = cursorMs + durationMs;
+
+                        const item = {
+                            type: 'movie',
+                            identifier: chosen.id,
+                            title: chosen.title,
+                            description: 'Public domain feature presentation.',
+                            duration: chosen.length,
+                            startMs: cursorMs,
+                            endMs: itemEndMs,
+                            url: null,
+                            sourceUrl: `https://archive.org/details/${chosen.id}`
+                        };
+
+                        if (cursorMs <= timestampMs && timestampMs < itemEndMs) {
+                            activeProgram = item;
+                        } else if (cursorMs > timestampMs) {
+                            queueAhead.push(item);
+                        }
+
+                        cursorMs = itemEndMs;
+                    } else {
+                        const idx = Math.floor(rng.next() * VINTAGE_POLICY_CONCESSION_REELS.length);
+                        const chosen = VINTAGE_POLICY_CONCESSION_REELS[idx];
+                        const durationMs = chosen.length * 1000;
+                        const itemEndMs = cursorMs + durationMs;
+
+                        const item = {
+                            type: 'preroll',
+                            identifier: chosen.id,
+                            title: chosen.title,
+                            description: 'Authentic theater policy & concessions bumper reel.',
+                            duration: chosen.length,
+                            startMs: cursorMs,
+                            endMs: itemEndMs,
+                            url: null,
+                            sourceUrl: `https://archive.org/details/${chosen.id}`
+                        };
+
+                        if (cursorMs <= timestampMs && timestampMs < itemEndMs) {
+                            activeProgram = item;
+                        } else if (cursorMs > timestampMs) {
+                            queueAhead.push(item);
+                        }
+
+                        cursorMs = itemEndMs;
+                    }
+                }
+
+                // Check for manual schedule inserts in live-sched.json
+                const inserts = liveSchedConfig.inserts || [];
+                for (const ins of inserts) {
+                    const insStartMs = new Date(ins.startTime).getTime();
+                    const insEndMs = insStartMs + (ins.duration * 1000);
+                    if (insStartMs <= timestampMs && timestampMs < insEndMs) {
+                        // Hard or graceful active insert
+                        activeProgram = {
+                            type: 'insert',
+                            identifier: ins.id || 'custom_insert',
+                            title: ins.title,
+                            description: ins.description || 'Special Scheduled Broadcast Event',
+                            duration: ins.duration,
+                            startMs: insStartMs,
+                            endMs: insEndMs,
+                            url: ins.url,
+                            sourceUrl: ins.sourceUrl || ins.url
+                        };
+                        break;
+                    }
+                }
+
+                return { current: activeProgram, queue: queueAhead };
+            }
+
+            // High-Entropy Fisher-Yates Shuffle for SOLO mode
+            function robustShuffle(array) {
+                const arr = [...array];
+                const cryptoObj = window.crypto || window.msCrypto;
+                for (let i = arr.length - 1; i > 0; i--) {
+                    let rand;
+                    if (cryptoObj && cryptoObj.getRandomValues) {
+                        const uint = new Uint32Array(1);
+                        cryptoObj.getRandomValues(uint);
+                        rand = uint[0] / (0xffffffff + 1);
+                    } else {
+                        rand = Math.random();
+                    }
+                    const j = Math.floor(rand * (i + 1));
+                    [arr[i], arr[j]] = [arr[j], arr[i]];
+                }
+                return arr;
+            }
+
+            // Metadata Resolution with Cache-Buster
+            async function resolveVideoUrl(identifier) {
+                try {
+                    const cacheBuster = `_cb=${Date.now()}_${Math.random()}`;
+                    const metaUrl = `https://archive.org/metadata/${identifier}?${cacheBuster}`;
+                    const res = await fetch(metaUrl, { cache: 'no-store' });
+                    if (!res.ok) return null;
+                    const data = await res.json();
+                    if (!data || !data.files) return null;
+
+                    const itemMeta = {
+                        identifier: identifier,
+                        title: data.metadata && data.metadata.title,
+                        description: data.metadata && data.metadata.description,
+                        subject: data.metadata && data.metadata.subject,
+                        year: data.metadata && (data.metadata.year || data.metadata.date)
+                    };
+
+                    if (isProhibitedContent(itemMeta)) return null;
+
+                    const files = data.files;
+                    const videoFile = files.find(f => f.format === "512Kb MPEG4") ||
+                                      files.find(f => f.format === "MPEG4") ||
+                                      files.find(f => f.format && f.format.includes("h.264")) ||
+                                      files.find(f => f.name && f.name.toLowerCase().endsWith(".mp4")) ||
+                                      files.find(f => f.format === "Ogg Video");
+
+                    if (videoFile && videoFile.name) {
+                        return {
+                            url: `https://archive.org/download/${identifier}/${encodeURIComponent(videoFile.name)}`,
+                            duration: parseDuration(videoFile.length || (data.metadata && data.metadata.length)),
+                            title: (data.metadata && data.metadata.title) || identifier,
+                            description: (data.metadata && data.metadata.description) || '',
+                            sourceUrl: `https://archive.org/details/${identifier}`
+                        };
+                    }
+                    return null;
+                } catch (e) {
+                    return null;
+                }
+            }
+
+            function calculateInSituStartTime(duration) {
+                if (!duration || duration <= 0) return 0;
+                const diceRoll = Math.random();
+                if (diceRoll < 0.05) {
+                    const pct = 0.95 + (Math.random() * 0.035);
+                    return Math.max(0, duration * pct);
+                } else {
+                    const pct = 0.05 + (Math.random() * 0.25);
+                    return Math.max(0, duration * pct);
+                }
+            }
+
+            async function prepareMovieItem(isFirstMovie = false) {
+                const shuffled = robustShuffle(CURATED_FEATURE_FILMS);
+                for (const candidate of shuffled) {
+                    const resolved = await resolveVideoUrl(candidate.id);
+                    if (resolved && resolved.url) {
+                        const dur = resolved.duration || candidate.length;
+                        const startTime = isFirstMovie ? calculateInSituStartTime(dur) : 0;
+                        return {
+                            type: 'movie',
+                            identifier: candidate.id,
+                            title: resolved.title || candidate.title,
+                            description: resolved.description || 'Golden Age sound feature presentation.',
+                            url: resolved.url,
+                            sourceUrl: resolved.sourceUrl || `https://archive.org/details/${candidate.id}`,
+                            duration: dur,
+                            startTime: startTime
+                        };
+                    }
+                }
+                return null;
+            }
+
+            async function preparePrerollItem() {
+                const shuffled = robustShuffle(VINTAGE_POLICY_CONCESSION_REELS);
+                for (const candidate of shuffled) {
+                    const resolved = await resolveVideoUrl(candidate.id);
+                    if (resolved && resolved.url) {
+                        const dur = resolved.duration || candidate.length;
+                        if (dur >= prerollDurationBounds.min && dur <= prerollDurationBounds.max) {
+                            return {
+                                type: 'preroll',
+                                identifier: candidate.id,
+                                title: candidate.title,
+                                description: 'Authentic theater policy & concessions bumper reel.',
+                                url: resolved.url,
+                                sourceUrl: resolved.sourceUrl || `https://archive.org/details/${candidate.id}`,
+                                duration: dur,
+                                startTime: 0
+                            };
+                        }
+                    }
+                }
+                return null;
+            }
+
+            // 4. DYNAMIC CURTAINS & FLOOR REFLECTION
+            function updateCurtainPositions() {
+                if (!curtainsOpened) {
+                    curtainInnerLeft.style.width = '50%';
+                    curtainInnerRight.style.width = '50%';
+                    return;
+                }
+
+                const stageWidth = stageContainer.clientWidth;
+                const stageHeight = stageContainer.clientHeight;
+                if (!stageWidth || !stageHeight) return;
+
+                const vWidth = mainVideo.videoWidth;
+                const vHeight = mainVideo.videoHeight;
+
+                if (!vWidth || !vHeight) {
+                    curtainInnerLeft.style.width = '140px';
+                    curtainInnerRight.style.width = '140px';
+                    return;
+                }
+
+                const videoAspect = vWidth / vHeight;
+                const stageAspect = stageWidth / stageHeight;
+
+                let renderedVideoWidth = stageWidth;
+                if (videoAspect < stageAspect) {
+                    renderedVideoWidth = stageHeight * videoAspect;
+                }
+
+                const sideBarWidth = (stageWidth - renderedVideoWidth) / 2;
+                const innerCurtainWidth = Math.max(140, Math.floor(sideBarWidth + 15));
+
+                curtainInnerLeft.style.width = `${innerCurtainWidth}px`;
+                curtainInnerRight.style.width = `${innerCurtainWidth}px`;
+            }
+
+            window.addEventListener('resize', updateCurtainPositions);
+
+            let reflectionRafId = null;
+            function updateFloorReflection() {
+                if (activeVideo && !activeVideo.paused && activeVideo.readyState >= 2) {
+                    try {
+                        reflectionCtx.clearRect(0, 0, reflectionCanvas.width, reflectionCanvas.height);
+                        reflectionCtx.save();
+                        reflectionCtx.translate(0, reflectionCanvas.height);
+                        reflectionCtx.scale(1, -1);
+                        reflectionCtx.drawImage(activeVideo, 0, 0, reflectionCanvas.width, reflectionCanvas.height);
+                        reflectionCtx.restore();
+                    } catch(e) {}
+                }
+                reflectionRafId = requestAnimationFrame(updateFloorReflection);
+            }
+            reflectionRafId = requestAnimationFrame(updateFloorReflection);
+
+            // 5. TIMELINE & RUNTIME IN INFO PANEL
+            function updateInfoTimeline() {
+                const duration = activeVideo.duration || (currentQueue[currentIndex] && currentQueue[currentIndex].duration) || 0;
+                const current = activeVideo.currentTime || 0;
+                const remaining = Math.max(0, duration - current);
+
+                timelineCurrent.textContent = formatTime(current);
+                timelineRemaining.textContent = `-${formatTime(remaining)}`;
+
+                const pct = duration > 0 ? Math.min(100, (current / duration) * 100) : 0;
+                timelineBar.style.width = `${pct}%`;
+            }
+
+            activeVideo.addEventListener('timeupdate', () => {
+                if (infoDrawer.style.display === 'block') {
+                    updateInfoTimeline();
+                }
+            });
+
+            // 6. UPDATE FLOOR MARQUEE & SOURCE LINKS
+            function updateMarquee() {
+                const current = currentQueue[currentIndex];
+                const next = currentQueue[currentIndex + 1];
+
+                if (current) {
+                    nowShowingTitle.textContent = current.title;
+                    nowShowingLink.href = current.sourceUrl || `https://archive.org/details/${current.identifier}`;
+
+                    if (current.type === 'preroll') {
+                        reelBadge.style.display = 'block';
+                        reelBadge.textContent = 'Cinema Policy & Concessions';
+                    } else if (current.type === 'insert') {
+                        reelBadge.style.display = 'block';
+                        reelBadge.textContent = 'Special Presentation';
+                    } else {
+                        reelBadge.style.display = 'none';
+                    }
+
+                    infoTitle.textContent = current.title;
+                    const dur = current.duration || activeVideo.duration || 0;
+                    if (dur > 0) {
+                        const mins = Math.round(dur / 60);
+                        infoRuntime.textContent = `(${mins}m)`;
+                    } else {
+                        infoRuntime.textContent = '';
+                    }
+
+                    infoBody.innerHTML = current.description || 'Archival feature presentation.';
+                    updateInfoTimeline();
+                }
+
+                if (next) {
+                    upNextTitle.textContent = (next.type === 'preroll' ? '🎞 ' : '') + next.title;
+                    upNextLink.href = next.sourceUrl || `https://archive.org/details/${next.identifier}`;
+                } else {
+                    upNextTitle.textContent = "Queueing next presentation...";
+                    upNextLink.href = "#";
+                }
+            }
+
+            // 7. PRE-BUFFERING ENGINE
+            const prebufferElement = document.createElement('video');
+            prebufferElement.preload = 'auto';
+            prebufferElement.muted = true;
+            prebufferElement.style.display = 'none';
+            document.body.appendChild(prebufferElement);
+
+            async function prebufferNext() {
+                const next = currentQueue[currentIndex + 1];
+                if (next && next.url) {
+                    prebufferElement.src = next.url;
+                    prebufferElement.load();
+                }
+            }
+
+            async function ensureUpcomingQueue() {
+                if (currentMode === 'live') {
+                    // In LIVE mode, upcoming queue items are resolved dynamically from schedule
+                    const next = currentQueue[currentIndex + 1];
+                    if (next && !next.url && next.identifier) {
+                        const resolved = await resolveVideoUrl(next.identifier);
+                        if (resolved) {
+                            next.url = resolved.url;
+                            prebufferNext();
+                        }
+                    }
+                    updateMarquee();
+                    return;
+                }
+
+                while (currentQueue.length <= currentIndex + 2) {
+                    const lastItem = currentQueue[currentQueue.length - 1];
+                    if (!lastItem || lastItem.type === 'movie') {
+                        const preroll = await preparePrerollItem();
+                        if (preroll) currentQueue.push(preroll);
+                    } else {
+                        const movie = await prepareMovieItem(false);
+                        if (movie) currentQueue.push(movie);
+                    }
+                }
+                updateMarquee();
+                prebufferNext();
+            }
+
+            function drawCurtainsClosed() {
+                curtainsOpened = false;
+                curtainInnerLeft.style.width = '50%';
+                curtainInnerRight.style.width = '50%';
+                screenPlaceholder.style.opacity = '1';
+                reflectionCanvas.style.opacity = '0';
+            }
+
+            function drawCurtainsOpen() {
+                curtainsOpened = true;
+                updateCurtainPositions();
+                screenPlaceholder.style.opacity = '0';
+                reflectionCanvas.style.opacity = '0.15';
+            }
+
+            function getBufferedForwardSeconds(vid) {
+                if (!vid || !vid.buffered || vid.buffered.length === 0) return 0;
+                const cur = vid.currentTime;
+                for (let i = 0; i < vid.buffered.length; i++) {
+                    if (vid.buffered.start(i) <= cur && cur <= vid.buffered.end(i)) {
+                        return vid.buffered.end(i) - cur;
+                    }
+                }
+                return 0;
+            }
+
+            async function playQueueIndex(index, customStartTime = null) {
+                if (index < 0) return;
+                isTransitioning = true;
+                currentIndex = index;
+
+                drawCurtainsClosed();
+
+                const item = currentQueue[currentIndex];
+                if (!item) {
+                    isTransitioning = false;
+                    return;
+                }
+
+                if (!item.url && item.identifier) {
+                    const resolved = await resolveVideoUrl(item.identifier);
+                    if (resolved) {
+                        item.url = resolved.url;
+                        item.duration = resolved.duration || item.duration;
+                        item.description = resolved.description || item.description;
+                    }
+                }
+
+                updateMarquee();
+
+                const targetTime = customStartTime !== null ? customStartTime : (item.startTime || 0);
+                mainVideo.src = item.url;
+                spartanVideo.src = item.url;
+
+                let bufferCheckInterval = null;
+
+                const attemptPlayAndReveal = async () => {
+                    if (bufferCheckInterval) clearInterval(bufferCheckInterval);
+
+                    try {
+                        await activeVideo.play();
+                        ctrlPlayPause.innerHTML = "&#9646;&#9646; Pause";
+                    } catch (err) {
+                        activeVideo.muted = true;
+                        ctrlMute.textContent = "Sound Off";
+                        await activeVideo.play().catch(e => console.error(e));
+                    }
+
+                    drawCurtainsOpen();
+                    isTransitioning = false;
+                };
+
+                const checkBufferCondition = () => {
+                    const forwardSecs = getBufferedForwardSeconds(mainVideo);
+                    if (forwardSecs >= 6 || mainVideo.readyState >= 3) {
+                        attemptPlayAndReveal();
+                    }
+                };
+
+                const onLoadedMetadata = () => {
+                    if (targetTime > 0) {
+                        try {
+                            activeVideo.currentTime = targetTime;
+                        } catch(e) {}
+                    }
+                    updateCurtainPositions();
+                    bufferCheckInterval = setInterval(checkBufferCondition, 250);
+                };
+
+                mainVideo.onloadedmetadata = onLoadedMetadata;
+
+                setTimeout(() => {
+                    if (isTransitioning) {
+                        attemptPlayAndReveal();
+                    }
+                }, 4500);
+
+                ensureUpcomingQueue();
+            }
+
+            function playNext() {
+                if (currentMode === 'live') {
+                    // Re-sync live track
+                    syncToLiveSchedule();
+                    return;
+                }
+
+                if (currentIndex + 1 < currentQueue.length) {
+                    playQueueIndex(currentIndex + 1);
+                } else {
+                    ensureUpcomingQueue().then(() => {
+                        if (currentIndex + 1 < currentQueue.length) {
+                            playQueueIndex(currentIndex + 1);
+                        }
+                    });
+                }
+            }
+
+            function playPrevious() {
+                if (currentMode === 'live') return; // Disabled in Live
+                if (currentIndex > 0) {
+                    playQueueIndex(currentIndex - 1);
+                } else {
+                    activeVideo.currentTime = 0;
+                }
+            }
+
+            function togglePlayPause() {
+                if (currentMode === 'live') return; // No pausing in live broadcast mode
+
+                if (activeVideo.paused) {
+                    activeVideo.play();
+                    ctrlPlayPause.innerHTML = "&#9646;&#9646; Pause";
+                    hidePauseMenu();
+                } else {
+                    activeVideo.pause();
+                    ctrlPlayPause.innerHTML = "&#9654; Play";
+                    showPauseMenu();
+                }
+            }
+
+            function toggleMute() {
+                mainVideo.muted = !mainVideo.muted;
+                spartanVideo.muted = mainVideo.muted;
+                ctrlMute.textContent = mainVideo.muted ? "Sound Off" : "Sound On";
+            }
+
+            function toggleInfo() {
+                clearTimeout(infoHideTimer);
+                if (infoDrawer.style.display === 'block' && infoDrawer.style.opacity === '1') {
+                    infoDrawer.style.opacity = '0';
+                    setTimeout(() => infoDrawer.style.display = 'none', 300);
+                } else {
+                    hidePauseMenu();
+                    updateInfoTimeline();
+                    infoDrawer.style.display = 'block';
+                    setTimeout(() => infoDrawer.style.opacity = '1', 10);
+                    infoHideTimer = setTimeout(() => {
+                        infoDrawer.style.opacity = '0';
+                        setTimeout(() => infoDrawer.style.display = 'none', 300);
+                    }, 10000);
+                }
+            }
+
+            // 8. MODE SWITCHING: LIVE BROADCAST vs. SOLO CINEMA
+            async function syncToLiveSchedule() {
+                const nowMs = getSynchronizedNowMs();
+                const prog = getLiveProgramAt(nowMs, 14);
+
+                if (!prog.current) {
+                    console.warn("Could not compute live program; falling back to solo.");
+                    return;
+                }
+
+                const elapsedSec = (nowMs - prog.current.startMs) / 1000;
+                prog.current.startTime = Math.max(0, elapsedSec);
+
+                currentQueue = [prog.current, ...prog.queue];
+                currentIndex = 0;
+
+                await playQueueIndex(0, prog.current.startTime);
+            }
+
+            async function toggleLiveMode() {
+                if (currentMode === 'live') {
+                    // Switch from LIVE -> SOLO
+                    currentMode = 'solo';
+                    modeLabel.textContent = 'SOLO';
+                    ctrlPlayPause.style.display = 'flex';
+                    liveIndicatorBtn.style.display = 'none';
+                    ctrlPrev.style.opacity = '1';
+                    ctrlNext.style.opacity = '1';
+
+                    // Restore previously saved SOLO state if available
+                    if (savedSoloState && savedSoloState.queue) {
+                        currentQueue = savedSoloState.queue;
+                        currentIndex = savedSoloState.currentIndex;
+                        playQueueIndex(currentIndex, savedSoloState.playbackPosition);
+                    } else {
+                        // Bootstrap fresh solo queue
+                        currentQueue = [];
+                        currentIndex = 0;
+                        bootstrapSoloCinema();
+                    }
+                } else {
+                    // Switch from SOLO -> LIVE
+                    // Gracefully save active solo state & pause solo video
+                    savedSoloState = {
+                        queue: currentQueue,
+                        currentIndex: currentIndex,
+                        playbackPosition: activeVideo.currentTime || 0
+                    };
+                    hidePauseMenu();
+
+                    currentMode = 'live';
+                    modeLabel.textContent = 'LIVE';
+                    ctrlPlayPause.style.display = 'none';
+                    liveIndicatorBtn.style.display = 'inline-flex';
+                    ctrlPrev.style.opacity = '0.35';
+                    ctrlNext.style.opacity = '0.35';
+
+                    syncToLiveSchedule();
+                }
+            }
+
+            modeToggleBtn.addEventListener('click', toggleLiveMode);
+
+            // 9. PAUSE MENU & 3-SLOT SAVE/LOAD/EXPORT SYSTEM
+            const STORAGE_KEY_PREFIX = 'starlight_save_slot_';
+
+            function getSlotData(slotNum) {
+                try {
+                    const raw = localStorage.getItem(`${STORAGE_KEY_PREFIX}${slotNum}`);
+                    return raw ? JSON.parse(raw) : null;
+                } catch(e) {
+                    return null;
+                }
+            }
+
+            function setSlotData(slotNum, data) {
+                try {
+                    localStorage.setItem(`${STORAGE_KEY_PREFIX}${slotNum}`, JSON.stringify(data));
+                    return true;
+                } catch(e) {
+                    console.error("Storage save failed:", e);
+                    return false;
+                }
+            }
+
+            function generateSessionPayload() {
+                const currentItem = currentQueue[currentIndex];
+                return {
+                    app: "Starlight Cinema Classics",
+                    version: "2.0",
+                    timestamp: new Date().toISOString(),
+                    currentIndex: currentIndex,
+                    playbackPosition: activeVideo.currentTime || 0,
+                    currentMovieTitle: currentItem ? currentItem.title : "Unknown Feature",
+                    queue: currentQueue
+                };
+            }
+
+            function showPauseMenu() {
+                if (currentMode === 'live') return;
+                if (infoDrawer.style.display === 'block') {
+                    infoDrawer.style.display = 'none';
+                    infoDrawer.style.opacity = '0';
+                }
+                pauseMenuDrawer.style.display = 'block';
+                setTimeout(() => pauseMenuDrawer.style.opacity = '1', 10);
+                showPauseMainMenu();
+            }
+
+            function hidePauseMenu() {
+                confirmModal.style.display = 'none';
+                pauseMenuDrawer.style.opacity = '0';
+                setTimeout(() => {
+                    pauseMenuDrawer.style.display = 'none';
+                    showPauseMainMenu();
+                }, 250);
+            }
+
+            function showPauseMainMenu() {
+                activeSubmenuMode = null;
+                pausePanelTitle.textContent = "PLAYBACK PAUSED";
+                pauseNavHint.textContent = "SELECT OPTION \u2022 [ESC / B] RESUME";
+                pauseMainMenu.style.display = 'flex';
+                pauseSubmenuSlots.style.display = 'none';
+                btnSlotsExportFile.style.display = 'none';
+                btnSlotsImportFile.style.display = 'none';
+                btnMenuSave.focus();
+            }
+
+            function renderSlotCards() {
+                slotsContainer.innerHTML = '';
+                for (let slot = 1; slot <= 3; slot++) {
+                    const slotData = getSlotData(slot);
+                    const card = document.createElement('div');
+                    card.className = 'slot-card';
+                    card.tabIndex = 50 + slot;
+
+                    let infoHtml = '<span class="slot-badge-empty">[Empty Slot]</span>';
+                    if (slotData) {
+                        const dateStr = slotData.timestamp ? new Date(slotData.timestamp).toLocaleDateString() : '';
+                        const timePos = formatTime(slotData.playbackPosition || 0);
+                        infoHtml = `<span>${slotData.currentMovieTitle || 'Classic Film'} (${timePos}) &bull; ${dateStr}</span>`;
+                    }
+
+                    card.innerHTML = `
+                        <span class="slot-label">SLOT ${slot}</span>
+                        <div class="slot-details">${infoHtml}</div>
+                    `;
+
+                    card.addEventListener('click', () => handleSlotSelection(slot));
+                    card.addEventListener('keydown', (e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            handleSlotSelection(slot);
+                        }
+                    });
+                    slotsContainer.appendChild(card);
+                }
+            }
+
+            function openSubmenu(mode) {
+                activeSubmenuMode = mode;
+                pauseMainMenu.style.display = 'none';
+                pauseSubmenuSlots.style.display = 'block';
+
+                if (mode === 'save') {
+                    pausePanelTitle.textContent = "SAVE CURRENT PLAYBACK";
+                    pauseNavHint.textContent = "SELECT A SLOT TO SAVE TO";
+                    btnSlotsExportFile.style.display = 'none';
+                    btnSlotsImportFile.style.display = 'none';
+                } else if (mode === 'load') {
+                    pausePanelTitle.textContent = "LOAD SAVED PLAYBACK";
+                    pauseNavHint.textContent = "SELECT A SLOT TO RESTORE";
+                    btnSlotsExportFile.style.display = 'none';
+                    btnSlotsImportFile.style.display = 'none';
+                } else if (mode === 'export') {
+                    pausePanelTitle.textContent = "EXPORT / IMPORT DATA";
+                    pauseNavHint.textContent = "SELECT SLOT OR PUSH / PULL JSON";
+                    btnSlotsExportFile.style.display = 'inline-block';
+                    btnSlotsImportFile.style.display = 'inline-block';
+                }
+
+                renderSlotCards();
+                const firstCard = slotsContainer.querySelector('.slot-card');
+                if (firstCard) firstCard.focus();
+            }
+
+            function handleSlotSelection(slot) {
+                const existing = getSlotData(slot);
+
+                if (activeSubmenuMode === 'save') {
+                    if (existing) {
+                        showConfirmModal(`Slot ${slot} already has a saved session ("${existing.currentMovieTitle}"). Overwrite?`, () => {
+                            const payload = generateSessionPayload();
+                            setSlotData(slot, payload);
+                            renderSlotCards();
+                            pausePanelTitle.textContent = `SAVED TO SLOT ${slot}!`;
+                        });
+                    } else {
+                        const payload = generateSessionPayload();
+                        setSlotData(slot, payload);
+                        renderSlotCards();
+                        pausePanelTitle.textContent = `SAVED TO SLOT ${slot}!`;
+                    }
+                } else if (activeSubmenuMode === 'load') {
+                    if (!existing) {
+                        alert(`Slot ${slot} is empty.`);
+                        return;
+                    }
+                    restoreSession(existing);
+                } else if (activeSubmenuMode === 'export') {
+                    if (existing) {
+                        downloadJsonFile(existing, `starlight_slot_${slot}.json`);
+                    } else {
+                        pendingImportSlot = slot;
+                        jsonImportInput.click();
+                    }
+                }
+            }
+
+            function restoreSession(payload) {
+                if (!payload || !payload.queue || payload.queue.length === 0) {
+                    alert("Invalid or corrupt session payload.");
+                    return;
+                }
+
+                // If currently in LIVE mode, automatically switch to SOLO to respect restored session
+                if (currentMode === 'live') {
+                    currentMode = 'solo';
+                    modeLabel.textContent = 'SOLO';
+                    ctrlPlayPause.style.display = 'flex';
+                    liveIndicatorBtn.style.display = 'none';
+                    ctrlPrev.style.opacity = '1';
+                    ctrlNext.style.opacity = '1';
+                }
+
+                currentQueue = payload.queue;
+                currentIndex = payload.currentIndex || 0;
+                const pos = payload.playbackPosition || 0;
+
+                hidePauseMenu();
+                playQueueIndex(currentIndex, pos);
+            }
+
+            function downloadJsonFile(data, filename) {
+                const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = filename;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            }
+
+            function showConfirmModal(text, onConfirm) {
+                document.getElementById('confirm-modal-text').textContent = text;
+                confirmModal.style.display = 'block';
+                confirmModalYes.onclick = () => {
+                    confirmModal.style.display = 'none';
+                    if (onConfirm) onConfirm();
+                };
+                confirmModalNo.onclick = () => {
+                    confirmModal.style.display = 'none';
+                };
+                confirmModalYes.focus();
+            }
+
+            btnSlotsExportFile.addEventListener('click', () => {
+                const payload = generateSessionPayload();
+                downloadJsonFile(payload, `starlight_session_${Date.now()}.json`);
+            });
+
+            btnSlotsImportFile.addEventListener('click', () => {
+                pendingImportSlot = null;
+                jsonImportInput.click();
+            });
+
+            jsonImportInput.addEventListener('change', (e) => {
+                const file = e.target.files && e.target.files[0];
+                if (!file) return;
+
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    try {
+                        const parsed = JSON.parse(event.target.result);
+                        if (!parsed.queue) throw new Error("Missing queue data in JSON");
+
+                        if (pendingImportSlot) {
+                            const slot = pendingImportSlot;
+                            const existing = getSlotData(slot);
+                            const doSave = () => {
+                                setSlotData(slot, parsed);
+                                renderSlotCards();
+                                pausePanelTitle.textContent = `IMPORTED INTO SLOT ${slot}!`;
+                            };
+
+                            if (existing) {
+                                showConfirmModal(`Slot ${slot} already has data. Overwrite with imported file?`, doSave);
+                            } else {
+                                doSave();
+                            }
+                        } else {
+                            restoreSession(parsed);
+                        }
+                    } catch(err) {
+                        alert("Could not parse valid Starlight Cinema JSON file: " + err.message);
+                    }
+                    jsonImportInput.value = '';
+                };
+                reader.readAsText(file);
+            });
+
+            btnMenuSave.addEventListener('click', () => openSubmenu('save'));
+            btnMenuLoad.addEventListener('click', () => openSubmenu('load'));
+            btnMenuExport.addEventListener('click', () => openSubmenu('export'));
+            btnSlotsBack.addEventListener('click', showPauseMainMenu);
+
+            // 10. SPARTAN "LEAN IN" TRANSITION WITH FULLSCREEN HARMONIZATION
+            function enterLeanInMode() {
+                const currentTime = activeVideo.currentTime;
+                const isPaused = activeVideo.paused;
+
+                mainVideo.pause();
+                leanInView.style.display = 'block';
+                activeVideo = spartanVideo;
+                activeVideo.currentTime = currentTime;
+
+                if (!isPaused) {
+                    activeVideo.play().catch(() => {});
+                }
+
+                if (!document.fullscreenElement) {
+                    try {
+                        if (document.documentElement.requestFullscreen) {
+                            document.documentElement.requestFullscreen().then(() => {
+                                leanInInvokedFullscreen = true;
+                            }).catch(() => {
+                                leanInInvokedFullscreen = false;
+                            });
+                        }
+                    } catch (e) {
+                        leanInInvokedFullscreen = false;
+                    }
+                } else {
+                    leanInInvokedFullscreen = false;
+                }
+
+                exitLeanInBtn.focus();
+            }
+
+            function exitLeanInMode() {
+                const currentTime = activeVideo.currentTime;
+                const isPaused = activeVideo.paused;
+
+                spartanVideo.pause();
+                leanInView.style.display = 'none';
+                activeVideo = mainVideo;
+                activeVideo.currentTime = currentTime;
+
+                if (document.fullscreenElement && leanInInvokedFullscreen) {
+                    document.exitFullscreen().catch(() => {});
+                }
+                leanInInvokedFullscreen = false;
+
+                if (!isPaused) {
+                    activeVideo.play().catch(() => {});
+                }
+                leanInBtn.focus();
+            }
+
+            document.addEventListener('fullscreenchange', () => {
+                if (!document.fullscreenElement) {
+                    leanInInvokedFullscreen = false;
+                }
+            });
+
+            // 11. BOOTSTRAP INITIALIZATION
+            async function bootstrapSoloCinema() {
+                drawCurtainsClosed();
+                nowShowingTitle.textContent = "Selecting Classic Presentation...";
+
+                const initialMovie = await prepareMovieItem(true);
+                if (initialMovie) {
+                    currentQueue.push(initialMovie);
+                }
+
+                const nextPreroll = await preparePrerollItem();
+                if (nextPreroll) {
+                    currentQueue.push(nextPreroll);
+                }
+
+                const subsequentMovie = await prepareMovieItem(false);
+                if (subsequentMovie) {
+                    currentQueue.push(subsequentMovie);
+                }
+
+                if (currentQueue.length > 0) {
+                    playQueueIndex(0);
+                } else {
+                    nowShowingTitle.textContent = "Archive feed temporarily unavailable. Retrying...";
+                    setTimeout(bootstrapSoloCinema, 3000);
+                }
+            }
+
+            async function initializeApp() {
+                drawCurtainsClosed();
+                nowShowingTitle.textContent = "Tuning to Starlight Live Broadcast...";
+
+                // Initialize network clock sync & live schedule config
+                await Promise.all([syncNetworkTime(), fetchLiveScheduleConfig()]);
+
+                if (currentMode === 'live') {
+                    ctrlPlayPause.style.display = 'none';
+                    liveIndicatorBtn.style.display = 'inline-flex';
+                    ctrlPrev.style.opacity = '0.35';
+                    ctrlNext.style.opacity = '0.35';
+                    await syncToLiveSchedule();
+                } else {
+                    await bootstrapSoloCinema();
+                }
+            }
+
+            // 12. REMOTE, GAMEPAD & KEYBOARD NAVIGATION
+            window.addEventListener('keydown', (e) => {
+                if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+
+                switch(e.key) {
+                    case ' ':
+                    case 'MediaPlayPause':
+                    case 'k':
+                    case 'K':
+                        e.preventDefault();
+                        togglePlayPause();
+                        break;
+                    case 'ArrowLeft':
+                    case 'MediaTrackPrevious':
+                        if (currentMode === 'live') break;
+                        if (e.altKey || e.ctrlKey) {
+                            playPrevious();
+                        } else if (document.activeElement && focusableElements.includes(document.activeElement)) {
+                            currentFocusIndex = (currentFocusIndex - 1 + focusableElements.length) % focusableElements.length;
+                            focusableElements[currentFocusIndex].focus();
+                        } else {
+                            activeVideo.currentTime = Math.max(0, activeVideo.currentTime - 10);
+                        }
+                        break;
+                    case 'ArrowRight':
+                    case 'MediaTrackNext':
+                        if (currentMode === 'live') break;
+                        if (e.altKey || e.ctrlKey) {
+                            playNext();
+                        } else if (document.activeElement && focusableElements.includes(document.activeElement)) {
+                            currentFocusIndex = (currentFocusIndex + 1) % focusableElements.length;
+                            focusableElements[currentFocusIndex].focus();
+                        } else {
+                            activeVideo.currentTime = Math.min(activeVideo.duration || 9999, activeVideo.currentTime + 10);
+                        }
+                        break;
+                    case 'ArrowUp':
+                        e.preventDefault();
+                        if (pauseMenuDrawer.style.display === 'block') {
+                            const cards = pauseMenuDrawer.querySelectorAll('.menu-action-btn, .slot-card, .bar-btn');
+                            const idx = Array.from(cards).indexOf(document.activeElement);
+                            if (idx > 0) cards[idx - 1].focus();
+                        } else {
+                            focusableElements[currentFocusIndex].focus();
+                        }
+                        break;
+                    case 'ArrowDown':
+                        e.preventDefault();
+                        if (pauseMenuDrawer.style.display === 'block') {
+                            const cards = pauseMenuDrawer.querySelectorAll('.menu-action-btn, .slot-card, .bar-btn');
+                            const idx = Array.from(cards).indexOf(document.activeElement);
+                            if (idx >= 0 && idx < cards.length - 1) cards[idx + 1].focus();
+                        } else {
+                            toggleInfo();
+                        }
+                        break;
+                    case 'Enter':
+                        if (document.activeElement && typeof document.activeElement.click === 'function') {
+                            // Native button click
+                        } else {
+                            togglePlayPause();
+                        }
+                        break;
+                    case 'l':
+                    case 'L':
+                        toggleLiveMode();
+                        break;
+                    case 'f':
+                    case 'F':
+                        e.preventDefault();
+                        if (leanInView.style.display === 'block') {
+                            exitLeanInMode();
+                        } else {
+                            enterLeanInMode();
+                        }
+                        break;
+                    case 'i':
+                    case 'I':
+                        toggleInfo();
+                        break;
+                    case 'm':
+                    case 'M':
+                        toggleMute();
+                        break;
+                    case 'Escape':
+                        if (confirmModal.style.display === 'block') {
+                            confirmModal.style.display = 'none';
+                        } else if (pauseSubmenuSlots.style.display === 'block') {
+                            showPauseMainMenu();
+                        } else if (pauseMenuDrawer.style.display === 'block') {
+                            togglePlayPause();
+                        } else if (leanInView.style.display === 'block') {
+                            exitLeanInMode();
+                        } else {
+                            infoDrawer.style.opacity = '0';
+                            setTimeout(() => infoDrawer.style.display = 'none', 300);
+                        }
+                        break;
+                }
+            });
+
+            // GAMEPAD SUPPORT
+            let prevGamepadButtons = {};
+            function pollGamepads() {
+                const gamepads = navigator.getGamepads ? navigator.getGamepads() : [];
+                for (const gp of gamepads) {
+                    if (!gp) continue;
+                    const isPressed = (index) => gp.buttons[index] && (gp.buttons[index].pressed || gp.buttons[index].value > 0.5);
+                    const wasJustPressed = (index) => {
+                        const key = `${gp.index}-${index}`;
+                        const pressed = isPressed(index);
+                        const justPressed = pressed && !prevGamepadButtons[key];
+                        prevGamepadButtons[key] = pressed;
+                        return justPressed;
+                    };
+
+                    if (wasJustPressed(0) || wasJustPressed(9)) {
+                        if (document.activeElement && typeof document.activeElement.click === 'function') {
+                            document.activeElement.click();
+                        } else {
+                            togglePlayPause();
+                        }
+                    }
+                    if (wasJustPressed(1)) {
+                        if (confirmModal.style.display === 'block') {
+                            confirmModal.style.display = 'none';
+                        } else if (pauseSubmenuSlots.style.display === 'block') {
+                            showPauseMainMenu();
+                        } else if (pauseMenuDrawer.style.display === 'block') {
+                            togglePlayPause();
+                        } else if (leanInView.style.display === 'block') {
+                            exitLeanInMode();
+                        } else {
+                            infoDrawer.style.opacity = '0';
+                            setTimeout(() => infoDrawer.style.display = 'none', 300);
+                        }
+                    }
+                    if (wasJustPressed(2)) toggleInfo();
+                    if (wasJustPressed(3)) {
+                        // Gamepad Y: Mute, or Y+LB: toggle Live
+                        toggleMute();
+                    }
+                    if (wasJustPressed(4)) playPrevious();
+                    if (wasJustPressed(5)) playNext();
+                    if (wasJustPressed(8)) {
+                        if (leanInView.style.display === 'block') {
+                            exitLeanInMode();
+                        } else {
+                            enterLeanInMode();
+                        }
+                    }
+                    if (wasJustPressed(14)) {
+                        currentFocusIndex = (currentFocusIndex - 1 + focusableElements.length) % focusableElements.length;
+                        focusableElements[currentFocusIndex].focus();
+                    }
+                    if (wasJustPressed(15)) {
+                        currentFocusIndex = (currentFocusIndex + 1) % focusableElements.length;
+                        focusableElements[currentFocusIndex].focus();
+                    }
+                    if (wasJustPressed(12)) focusableElements[currentFocusIndex].focus();
+                    if (wasJustPressed(13)) toggleInfo();
+                }
+                requestAnimationFrame(pollGamepads);
+            }
+            requestAnimationFrame(pollGamepads);
+
+            // Listeners
+            ctrlPlayPause.addEventListener('click', togglePlayPause);
+            ctrlPrev.addEventListener('click', playPrevious);
+            ctrlNext.addEventListener('click', playNext);
+            ctrlMute.addEventListener('click', toggleMute);
+            ctrlInfo.addEventListener('click', toggleInfo);
+            leanInBtn.addEventListener('click', enterLeanInMode);
+            exitLeanInBtn.addEventListener('click', exitLeanInMode);
+
+            mainVideo.addEventListener('ended', playNext);
+            spartanVideo.addEventListener('ended', playNext);
+            mainVideo.addEventListener('loadedmetadata', updateCurtainPositions);
+
+            // Periodic live drift re-sync check every 15 seconds
+            setInterval(() => {
+                if (currentMode === 'live' && !activeVideo.paused && activeVideo.duration) {
+                    const nowMs = getSynchronizedNowMs();
+                    const liveProg = getLiveProgramAt(nowMs, 2);
+                    if (liveProg && liveProg.current) {
+                        const targetSec = (nowMs - liveProg.current.startMs) / 1000;
+                        const drift = Math.abs(activeVideo.currentTime - targetSec);
+                        if (drift > 3.0 && drift < activeVideo.duration) {
+                            console.log(`Synchronizing live clock drift: ${drift.toFixed(2)}s`);
+                            activeVideo.currentTime = targetSec;
+                        }
+                    }
+                }
+            }, 15000);
+
+            initializeApp();
+        });
+    </script>
+</body>
+</html>
