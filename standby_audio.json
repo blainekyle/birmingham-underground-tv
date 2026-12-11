@@ -1,0 +1,34 @@
+{
+  "station": "BUT",
+  "version": "1.0",
+  "tracks": [
+    {
+      "track_id": "audio_001",
+      "title": "Sloss Furnace Drift (Instrumental)",
+      "artist": "Avondale Tape Collective",
+      "url": "assets/audio/sloss-furnace-drift.mp3",
+      "duration_sec": 214
+    },
+    {
+      "track_id": "audio_002",
+      "title": "20th Street Rain",
+      "artist": "Red Mountain Lo-Fi",
+      "url": "assets/audio/20th-street-rain.mp3",
+      "duration_sec": 188
+    },
+    {
+      "track_id": "audio_003",
+      "title": "Signal From Vulcan Tower",
+      "artist": "Southside Analog",
+      "url": "assets/audio/signal-from-vulcan-tower.mp3",
+      "duration_sec": 242
+    },
+    {
+      "track_id": "audio_004",
+      "title": "Morris Ave Cobblestone Dub",
+      "artist": "Magic City Sound System",
+      "url": "assets/audio/morris-ave-dub.mp3",
+      "duration_sec": 196
+    }
+  ]
+}

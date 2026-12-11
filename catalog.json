@@ -1,0 +1,56 @@
+{
+  "station": "BUT",
+  "version": "1.0",
+  "films": [
+    {
+      "film_id": "but_001",
+      "title": "Iron City Nocturne",
+      "director": "Maya Hendricks",
+      "year": 2025,
+      "credits_handle": "@mayahendricksfilm",
+      "runtime_sec": 1800,
+      "media_url": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
+      "synopsis": "Late-night 16mm portrait of Avondale, Sloss Furnaces, and Birmingham's underground DIY venues."
+    },
+    {
+      "film_id": "but_002",
+      "title": "Red Mountain Static",
+      "director": "Devon Carter",
+      "year": 2024,
+      "credits_handle": "@devoncarter_bham",
+      "runtime_sec": 2400,
+      "media_url": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4",
+      "synopsis": "A pirate low-power TV engineer broadcasts lost local cable tapes from a ridge above Five Points South."
+    },
+    {
+      "film_id": "but_003",
+      "title": "Magic City Concrete",
+      "director": "Tasha Alston",
+      "year": 2026,
+      "credits_handle": "@tashaalston",
+      "runtime_sec": 1500,
+      "media_url": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/Sintel.mp4",
+      "synopsis": "Short documentary tracing skate spots, muralists, and basement printmakers across Woodlawn and Morris Avenue."
+    },
+    {
+      "film_id": "but_004",
+      "title": "Last Shift at Sloss",
+      "director": "Caleb O'Neal",
+      "year": 2025,
+      "credits_handle": "@calebonealcinema",
+      "runtime_sec": 2700,
+      "media_url": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4",
+      "synopsis": "Industrial soundscape and nocturnal narrative feature shot on location in Birmingham, Alabama."
+    },
+    {
+      "film_id": "but_005",
+      "title": "Five Points After Midnight",
+      "director": "Elena Morales",
+      "year": 2025,
+      "credits_handle": "@elenamorales_al",
+      "runtime_sec": 960,
+      "media_url": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4",
+      "synopsis": "Experimental anthology short capturing neon diners, freight crossings, and rain-slicked avenues."
+    }
+  ]
+}

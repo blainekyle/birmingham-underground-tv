@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BUT — Filmmaker Ripcord Control</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/but-admin.css">
+</head>
+<body>
+  <header class="admin-header">
+    <div class="admin-brand">
+      <span class="brand-pill">BUT</span>
+      <h1>Filmmaker Broadcast Ripcord</h1>
+    </div>
+    <div class="admin-nav-actions">
+      <a href="index.html" class="btn">&larr; Playout Monitor</a>
+      <a href="admin/traffic.html" class="btn">Traffic Admin</a>
+    </div>
+  </header>
+
+  <main class="narrow-container">
+    <!-- Token Status & Verification -->
+    <section class="panel">
+      <div class="panel-header">
+        <h2 class="panel-title">Signed Ripcord Token</h2>
+        <span id="token-badge" class="badge">Checking...</span>
+      </div>
+
+      <div id="token-summary" class="alert alert-warn" style="margin-bottom:14px;">
+        Inspecting ripcord URL parameters...
+      </div>
+
+      <div class="form-grid">
+        <div class="field">
+          <label for="verify-film-id">Target Film ID</label>
+          <input type="text" id="verify-film-id" placeholder="but_001">
+        </div>
+        <div class="field">
+          <label for="verify-secret">Station HMAC Secret (for cryptographic check)</label>
+          <input type="password" id="verify-secret" placeholder="Auto-filled on station browser or enter key">
+        </div>
+      </div>
+      <div class="btn-row">
+        <button id="btn-verify-token" class="btn">Verify HMAC Signature</button>
+      </div>
+    </section>
+
+    <!-- Ripcord Action Configuration -->
+    <section class="panel">
+      <div class="panel-header">
+        <h2 class="panel-title">Configure Broadcast Suppression</h2>
+      </div>
+      <p class="muted" style="margin-top:0;">
+        Pulling a film suppresses playback in <code class="mono">overrides.json</code> and automatically triggers the BUT Standby Slate during its slot without shifting downstream schedules.
+      </p>
+
+      <div class="form-grid">
+        <div class="field">
+          <label for="rc-timing-mode">Effective Timing</label>
+          <select id="rc-timing-mode">
+            <option value="immediate">Immediate (Effective Now UTC)</option>
+            <option value="future">Scheduled Future UTC Timestamp</option>
+          </select>
+        </div>
+        <div class="field" id="future-utc-field" style="display:none;">
+          <label for="rc-future-utc">Effective After (UTC ISO or Unix Seconds)</label>
+          <input type="text" id="rc-future-utc" placeholder="2026-12-11T21:00:00Z">
+        </div>
+        <div class="field full">
+          <label class="checkbox-row">
+            <input type="checkbox" id="rc-allow-finish" checked>
+            <span><strong>allow_finish_if_active: true</strong> — If the film is already airing before the cutoff time, let it finish cleanly before suppressing future airings.</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button id="btn-build-override" class="btn btn-danger">Pull Ripcord &amp; Generate overrides.json</button>
+      </div>
+    </section>
+
+    <!-- Generated overrides.json & Static Delivery Options -->
+    <section class="panel" id="result-panel" style="display:none;">
+      <div class="panel-header">
+        <h2 class="panel-title">Updated overrides.json Payload</h2>
+        <span class="badge badge-ok">Ready</span>
+      </div>
+
+      <pre id="overrides-json-preview" class="code-preview"></pre>
+
+      <div class="btn-row">
+        <button id="btn-download-overrides" class="btn btn-primary">Download overrides.json</button>
+        <button id="btn-copy-overrides" class="btn">Copy JSON</button>
+        <button id="btn-apply-local-preview" class="btn">Apply to Local Playout Preview</button>
+        <button id="btn-clear-local-preview" class="btn btn-danger">Clear Local Preview</button>
+      </div>
+
+      <!-- Optional Serverless GitHub Contents API Commit -->
+      <details style="margin-top:18px; border-top:1px solid rgba(255,255,255,0.08); padding-top:14px;">
+        <summary class="mono" style="cursor:pointer; color:var(--vulcan-amber); font-size:0.8rem;">
+          Optional: Push overrides.json Directly to GitHub (Zero-Backend Commit)
+        </summary>
+        <p class="muted" style="margin:8px 0 12px 0;">
+          Provide a fine-grained GitHub Personal Access Token scoped to <code class="mono">Contents: Read and Write</code> on your repository to commit <code class="mono">overrides.json</code> directly from the browser.
+        </p>
+        <div class="form-grid">
+          <div class="field">
+            <label for="gh-owner">GitHub Owner</label>
+            <input type="text" id="gh-owner" value="blainekyle">
+          </div>
+          <div class="field">
+            <label for="gh-repo">Repository</label>
+            <input type="text" id="gh-repo" value="birmingham-underground-tv">
+          </div>
+          <div class="field">
+            <label for="gh-branch">Branch</label>
+            <input type="text" id="gh-branch" value="main">
+          </div>
+          <div class="field">
+            <label for="gh-pat">GitHub Fine-Grained PAT (not stored)</label>
+            <input type="password" id="gh-pat" placeholder="github_pat_...">
+          </div>
+        </div>
+        <div class="btn-row">
+          <button id="btn-gh-commit" class="btn btn-primary">Commit overrides.json to GitHub</button>
+        </div>
+        <div id="gh-commit-status" class="mono muted" style="margin-top:8px; font-size:0.76rem;"></div>
+      </details>
+    </section>
+  </main>
+
+  <div id="toast" class="toast"></div>
+  <script type="module" src="ripcord.js"></script>
+</body>
+</html>

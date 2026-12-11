@@ -1,134 +1,117 @@
-# Starlight Cinema Classics 🎬✨
+# Birmingham Underground Television (BUT)
 
-[![GitHub Pages](https://img.shields.io/badge/Hosted%20on-GitHub%20Pages-blue?logo=github)](https://blainekyle.github.io/AO-Movies/)
-[![License: Public Domain](https://img.shields.io/badge/License-Public%20Domain-yellow.svg)](https://creativecommons.org/publicdomain/mark/1.0/)
-[![Sync Architecture](https://img.shields.io/badge/Live%20Sync-Zero--Server%20Procedural%20PRNG-brightgreen)](#the-magic-serverless-globally-synchronized-live-broadcast)
-
-> **A curated, retro-futuristic Art Deco movie palace in your browser.** Continuous golden-age American sound cinema, vintage concession bumper prerolls, immersive 3D velvet drapes, and a **stateless, zero-server communal LIVE broadcast** running entirely on static GitHub Pages.
+> **Status: Early Pre-Production / Active Development (Proof-of-Concept Preview)**
+>
+> Birmingham Underground Television (BUT) is currently in early development. **The channel is not yet airing on a regular broadcast schedule and is not yet hosted in full.** This repository hosts a lightweight, static proof-of-concept preview on GitHub Pages so the broadcast interface, standby slate, and traffic tools can be inspected and iterated on in the open. Full media hosting and scheduled linear broadcast operations will move to a dedicated self-hosted/paid server once the initial programming library and licensing commitments are in place.
 
 ---
 
-## 🌟 The Magic: Serverless, Globally-Synchronized LIVE Broadcast
+## Vision
 
-The technical centerpiece of Starlight Cinema is its **parallel LIVE Broadcast Mode**. 
+**Birmingham Underground Television (BUT)** is a grassroots, local-first indie broadcast channel built for Birmingham, Alabama. Inspired by community-driven public access and independent media models, BUT is designed to showcase:
 
-Typically, synchronized communal playback ("watch parties") demands expensive, stateful server backends running WebSocket relays, headless browser playback instances, or Redis Pub/Sub workers to maintain real-time client state. 
+- Local and regional independent films and shorts
+- Birmingham-area music videos and instrumental audio
+- Experimental cinema, student films, and regional cultural programming
 
-**Starlight Cinema accomplishes universal sync with zero server infrastructure.** It runs 100% on static GitHub Pages while ensuring that any viewer across the globe—opening the page on a desktop in New York, a tablet in Tokyo, or a TV in London—watches the **exact same frame of the exact same film at the exact same millisecond**.
+The long-term plan includes nonprofit alignment, a sustainable filmmaker licensing pipeline, and either a 24/7 or curated block-based (nightly/weekend) linear stream with zero reliance on generic Golden Age public-domain filler.
 
+---
+
+## Live Preview (In-Development POC)
+
+Once published via GitHub Pages, the static prototype components can be viewed directly in the browser:
+
+- **Broadcast Playout Monitor:** `https://blainekyle.github.io/birmingham-underground-tv/`
+- **Traffic Scheduler & Timeline Grid:** `https://blainekyle.github.io/birmingham-underground-tv/admin/traffic.html`
+- **Filmmaker Ripcord Portal:** `https://blainekyle.github.io/birmingham-underground-tv/ripcord.html`
+
+> *Note: Sample entries currently in `schedule.json`, `catalog.json`, and `standby_audio.json` are temporary development placeholders used to test playout timing, standby fallbacks, and broadcast graphics.*
+
+---
+
+## Current Stage & Editorial Principles
+
+BUT is in **early pre-production** with no formally licensed third-party library yet. The immediate focus is building credibility through structure, polish, and filmmaker-friendly tooling rather than rushing raw volume:
+
+- **Indie & Local Tone First:** Maintain a cohesive underground/local broadcast identity (branded bumpers, standby slate, lower-third credits) rather than falling back on Golden Age public-domain movies.
+- **Strict Rights Hygiene:** Every piece of media placed into rotation will have clear, verified redistribution rights—starting with self-owned shorts and individually vetted Creative Commons / public-domain indie works. Unverified user-uploaded Archive.org rips and restricted archival broadcasts (such as APT/PBS programming) will not be used without explicit clearance.
+- **Filmmaker-First Outreach:** Early outreach focuses on non-binding **expressions of interest** backed by a working POC, a static schedule mockup, and a one-page Programming Vision—plus a cryptographic **Filmmaker Ripcord** so contributors retain control over takedown timing.
+
+---
+
+## Technical Architecture (Traffic-vs.-Playout)
+
+The prototype separates **Traffic** (catalog curation, fixed wall-clock scheduling, and ripcord administration) from **Playout** (synchronized linear viewing with graceful standby fallbacks and non-destructive graphics):
+
+```text
+  [ Traffic Control: admin/traffic.html ]            [ Filmmaker Portal: ripcord.html ]
+             │                                                       │
+             ├── catalog.json          (master indie catalog)        │
+             ├── standby_audio.json    (Birmingham standby music)    │
+             └── schedule.json         (fixed-grid UTC manifest)     └── overrides.json (suppressions)
+                       │                                                       │
+                       └───────────────────────┬───────────────────────────────┘
+                                               ▼
+                             [ Linear Playout Client: index.html ]
+                             • UTC wall-clock sync + 1Hz broadcast clock
+                             • Pre-load & 15s polling of overrides.json
+                             • Strict Schedule Locking (zero downstream shift)
+                             • Music-Over-Logo Standby Slate + 5s audio fade
+                             • Toggleable BUT corner bug + automated chyrons
 ```
-                           [ Public Epoch Anchor ]
-                            2026-01-01T00:00:00Z
-                                     │
-                      ┌──────────────┴──────────────┐
-                      ▼                             ▼
-        Client A (New York, US)        Client B (Tokyo, JP)
-        Boot: Query timeapi.io         Boot: Query timeapi.io
-        Offset: -120ms local drift     Offset: +85ms local drift
-                      │                             │
-                      ▼                             ▼
-        ┌────────────────────────────────────────────────────────┐
-        │        Deterministic Mulberry32 PRNG Schedule Engine    │
-        │    Procedural Cadence: [Preroll] ➔ [Feature] ➔ ...    │
-        └────────────────────────────────────────────────────────┘
-                      │                             │
-                      ▼                             ▼
-          Seek to Target Film            Seek to Target Film
-          Offset: 01:14:22.418           Offset: 01:14:22.418
-                      └──────────────┬──────────────┘
-                                     │
-                      [ Perfect Global Unison Frame ]
-```
 
-### How It Works Under the Hood
+### Implemented Prototype Modules
 
-1. **Epoch Anchor & Deterministic Mulberry32 PRNG:**
-   Playback timelines are procedurally generated from a fixed historical epoch (`2026-01-01T00:00:00Z`) using an explicit 32-bit PRNG seed (`19401225`). Because PRNG state sequences are mathematically deterministic, every client computes an identical broadcast schedule indefinitely into the future.
-2. **True Network Time Sync (Eliminating Local Drift):**
-   Client system clocks frequently drift by seconds or minutes. On boot, the client queries a lightweight public time API (`timeapi.io`) to calculate a high-precision `networkTimeOffsetMs`, compensating for local clock discrepancy without persistent polling.
-3. **Mathematical Program Offset Resolution:**
-   The client calculates elapsed time since the epoch ($\Delta t = t_{\text{true\_utc}} - t_{\text{epoch}}$), steps through the deterministic sequence of alternating features and vintage policy bumpers, locates the current active item, and seeks directly to the target timestamp ($t_{\text{current}} = \Delta t - t_{\text{program\_start}}$).
-4. **Seamless Solo/Live State Transitions:**
-   Switching between **SOLO** and **LIVE** modes preserves solo session positions. Pausing and track-skipping are locked out during LIVE mode, replacing controls with a subdued, authentic low-glow theater red LED indicator (`● LIVE`).
-5. **Static Schedule Overrides & Interventions (`live-sched.json`):**
-   To broadcast special events or manual premieres, the system fetches [`live-sched.json`](./live-sched.json) directly from the repository. Broadcasters can inject hard interrupts or graceful transitions (allowing the active film to conclude before cutting to the special presentation).
+1. **Fixed-Grid Schedule Manifest (`schedule.json`) & Override Layer (`overrides.json`)**
+   - Explicit wall-clock `start_utc` / `end_utc` timestamps, metadata (`film_id`, `title`, `director`, `year`, `credits_handle`, `runtime_sec`, `media_url`), and `manual_pin` flags.
+   - `overrides.json` is polled before loading any media asset and every 15 seconds, honoring `effective_after_utc` and `allow_finish_if_active`.
+   - **Strict Schedule Locking (`js/scheduler.js`):** Suppressed or early-ending programs fall back to the Standby Slate and never pull downstream `start_utc` blocks forward.
+2. **Music-Over-Logo Standby Slate (`standby_audio.json`, `js/standby-audio.js`)**
+   - Retro-broadcast CRT/scanline dark canvas with an editable SVG emblem container (`#vulcan-line-art-slot` in `index.html` and `assets/but-logo.svg`) ready for custom Vulcan line-art.
+   - Live wall-clock countdown (`NEXT PROGRAM: [Next Valid Title] IN HH:MM:SS`) computed from the next unsuppressed program in `schedule.json`.
+   - Dual-deck shuffled standby audio pool with track-to-track crossfades, automatic 5-second fade-out into the next scheduled slot, and a corner audio credit bug (`♪ [Track Title] — [Artist]`).
+3. **Secondary Events (Non-Destructive Broadcast Graphics)**
+   - Persistent, toggleable **BUT corner bug** during active playback (`B` key or top-bar `Bug` button).
+   - Automated HTML/CSS **lower-third credit chyrons** triggered at `start + 15s` and `end - 30s` directly from `schedule.json` so source video files never need baked-in text.
+4. **Static-Friendly Traffic & Ripcord Tools (`admin/traffic.html`, `ripcord.html`)**
+   - Manage `catalog.json` and `standby_audio.json`, pin programs onto a visual 24-hour UTC timeline grid showing automatic Standby Slate gaps, and export updated `schedule.json`.
+   - Generate HMAC-SHA256 signed filmmaker ripcord URLs tied to a `film_id` and update `overrides.json` without a backend server.
 
 ---
 
-## 🏛️ Architectural Highlights & Features
+## Roadmap / Next Steps
 
-- **Art Deco Movie Palace Atmosphere:**
-  - Viewport-locked (`100vw`/`100vh`), scroll-free cinema presentation.
-  - Multi-tier velvet stage drapes with procedural wavy hemlines (60% amplitude) and dynamic matting curtains that expand to fit Academy Ratio (4:3) black bars.
-  - Real-time HTML5 floor reflection canvas mirroring video projection with perspective skew and Gaussian blur.
-  - Perspective floor marquee displaying hyperlinked Archive.org source attribution opening in `_blank` tabs.
-- **Strict Content Curation:**
-  - Classic American sound cinema (strictly $\le 1991$).
-  - Purged silent cinema, Soviet montage, German Expressionism, and modern trailer spam.
-  - Curated vintage concession bumpers, countdown clocks, and theater policy reels (15s–150s).
-- **TV & Gamepad-First Navigation:**
-  - Full Gamepad API integration (D-Pad navigation, Face buttons for Play/Pause, Info drawer, and Mute).
-  - Keyboard hotkeys (`Space`, `F` / `LEAN IN`, `I`, `M`, Arrow keys).
-  - Sync-safe "LEAN IN" mode that harmonizes with native browser F11 fullscreen without stacking bugs.
-- **In-Drawer Info & Timeline:**
-  - Real-time countdown timer, runtime display, and archive synopsis drawer.
-- **3-Slot In-Memory / LocalStorage Save Engine:**
-  - Dedicated retro Pause Menu drawer with 3 isolated save slots.
-  - Import/Export session states as discrete `.json` payloads with overwrite confirmation guards.
+- [ ] Draft the one-page **Programming Vision** document for filmmaker outreach
+- [ ] Build the content inventory spreadsheet (title, runtime, rights/license status, notes) and lock initial programming cadence (nightly block, weekend block, or 24/7 loop)
+- [ ] Replace placeholder assets with self-owned shorts, vetted CC/PD indie works, Birmingham instrumental standby tracks, and custom Vulcan line-art
+- [ ] Begin filmmaker outreach for non-binding expressions of interest and workflow feedback from local broadcast/traffic contacts
+- [ ] Migrate media delivery and automated playout operations to a dedicated paid server for public launch
 
 ---
 
-## 🎛️ Python Desktop Companion App (`companion.py`)
+## Local Development & Testing
 
-A zero-dependency Python 3 / Tkinter companion application is included for local schedule administration, broadcast inspection, and schedule curation:
+No build step is required. Serve the repository root with any static HTTP server:
 
 ```powershell
-python companion.py
-```
-
-### Capabilities:
-- **12-Hour Broadcast Timeline Preview:** Computes and displays the exact upcoming airtimes, durations, and film titles as synchronized across the world.
-- **PRNG Seed Generator:** Test and save new mathematical seeds directly into `live-sched.json`.
-- **Live Sync Pull:** Fetch published schedules directly from the remote GitHub Pages endpoint.
-- **Custom Schedule Inserts:** Schedule manual video interventions (Archive.org, BitChute/bstr.video, self-hosted MP4s) with `hard` or `graceful` cut modes.
-- **Test Save Exporter:** Generate valid 3-slot save states for rapid testing against the web player's pause menu.
-
----
-
-## 🚀 Getting Started
-
-### Play in the Browser
-Visit the live player hosted on GitHub Pages:
-👉 **[https://blainekyle.github.io/AO-Movies/](https://blainekyle.github.io/AO-Movies/)**
-
-### Run Locally
-No Node.js, npm, or build tools are required! Simply serve the directory with any static HTTP server:
-
-```powershell
-# Using Python
 python -m http.server 8000
 ```
-Open `http://localhost:8000` in any modern web browser.
 
----
+Open `http://localhost:8000/index.html` (playout), `http://localhost:8000/admin/traffic.html` (traffic scheduler), or `http://localhost:8000/ripcord.html` (ripcord portal).
 
-## 🎮 Controls & Shortcuts
+Run the automated scheduler & ripcord test suite (Node.js 18+):
 
-| Action | Keyboard | Gamepad | Description |
-| :--- | :--- | :--- | :--- |
-| **Play / Pause** | `Space` | `A` (Button 0) | Toggle playback (Disabled in LIVE mode) |
-| **LEAN IN / Fullscreen** | `F` | `Back / Select` | Distraction-free immersive view |
-| **Info Panel** | `I` | `X` (Button 2) | Toggle synopsis, runtime, and progress timeline |
-| **Mute / Unmute** | `M` | `Y` (Button 3) | Toggle audio mute |
-| **Previous Feature** | `Left Arrow` | `LB` (Button 4) | Skip to previous film in queue (SOLO only) |
-| **Next Feature** | `Right Arrow` | `RB` (Button 5) | Skip to next film in queue (SOLO only) |
-| **Navigate Menus** | `Up / Down Arrows` | `D-Pad` | Navigate pause menu slots and options |
+```powershell
+node --test tests/verify.mjs
+```
 
----
+### Monitor Controls
 
-## 📜 Credits & License
-
-- **Films & Media:** Public domain materials hosted by the [Internet Archive](https://archive.org/).
-- **Typography:** *Federo* by Olexa Volochay; *Century Gothic*.
-- **Branding:** Starlight Cinemas custom art deco vector motif.
-- **Code License:** Released under the [Public Domain Mark 1.0](https://creativecommons.org/publicdomain/mark/1.0/) / MIT compatible.
+| Action | Keyboard | Gamepad |
+| :--- | :--- | :--- |
+| **Mute / Unmute** | `M` | `Y` |
+| **Toggle Corner Bug** | `B` | — |
+| **Schedule Info Drawer** | `I` | `X` |
+| **Lean-In Fullscreen** | `F` | `Select` |
+| **Dismiss / Exit** | `Esc` | `B` |

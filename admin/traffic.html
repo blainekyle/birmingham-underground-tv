@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BUT Traffic Scheduler & Ripcord Generator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/but-admin.css">
+</head>
+<body>
+  <header class="admin-header">
+    <div class="admin-brand">
+      <span class="brand-pill">BUT</span>
+      <h1>Traffic Scheduler &amp; Ripcord Generator</h1>
+    </div>
+    <div class="admin-nav-actions">
+      <a href="../index.html" class="btn">&larr; Live Playout Monitor</a>
+      <a href="../ripcord.html" class="btn">Ripcord Portal</a>
+    </div>
+  </header>
+
+  <main class="admin-container">
+    <nav class="tab-bar" role="tablist">
+      <button class="tab-btn active" data-tab="timeline">1. Wall-Clock Grid (schedule.json)</button>
+      <button class="tab-btn" data-tab="catalog">2. Film Catalog (catalog.json)</button>
+      <button class="tab-btn" data-tab="audio">3. Standby Audio Pool (standby_audio.json)</button>
+      <button class="tab-btn" data-tab="ripcord">4. Filmmaker Ripcord Links &amp; Overrides</button>
+    </nav>
+
+    <!-- ================================================================
+         TAB 1: VISUAL WALL-CLOCK TIMELINE GRID & SCHEDULE.JSON EXPORT
+         ================================================================ -->
+    <section id="tab-timeline" class="tab-panel active">
+      <div class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">Fixed-Grid Wall-Clock Broadcast Timeline (UTC)</h2>
+          <div class="btn-row" style="margin-top:0;">
+            <label class="btn" style="cursor:pointer;">
+              Import schedule.json
+              <input type="file" id="import-schedule-input" accept=".json" style="display:none;">
+            </label>
+            <button id="btn-copy-schedule" class="btn">Copy JSON</button>
+            <button id="btn-export-schedule" class="btn btn-primary">Export schedule.json</button>
+          </div>
+        </div>
+
+        <div class="timeline-controls">
+          <div style="display:flex; align-items:center; gap:10px;">
+            <label for="grid-date-utc" class="mono muted">UTC Broadcast Date:</label>
+            <input type="date" id="grid-date-utc" style="width:170px;">
+            <button id="btn-date-prev" class="btn btn-sm">&laquo; Prev Day</button>
+            <button id="btn-date-next" class="btn btn-sm">Next Day &raquo;</button>
+          </div>
+          <div class="timeline-legend" style="margin-bottom:0;">
+            <span><span class="swatch prog"></span>Pinned Program</span>
+            <span><span class="swatch gap"></span>Standby Slate Gap (Auto)</span>
+            <span><span class="swatch sup"></span>Suppressed via overrides.json</span>
+          </div>
+        </div>
+
+        <div id="overlap-warning" class="alert alert-danger" style="display:none;"></div>
+
+        <div class="timeline-ruler" id="timeline-ruler"></div>
+        <div class="timeline-track-bar" id="timeline-track-bar"></div>
+
+        <p class="muted mono" style="margin:0;">
+          Strict Schedule Locking: Removing or suppressing a slot leaves a Standby Slate gap and never shifts downstream start_utc times forward.
+        </p>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">Pin Program to Wall-Clock Slot</h2>
+        </div>
+        <form id="pin-slot-form" class="form-grid">
+          <div class="field">
+            <label for="pin-film-select">Select Catalog Film</label>
+            <select id="pin-film-select" required></select>
+          </div>
+          <div class="field">
+            <label for="pin-start-utc">Start Time (UTC ISO: YYYY-MM-DDTHH:MM:SSZ)</label>
+            <input type="text" id="pin-start-utc" placeholder="2026-12-10T22:00:00Z" required>
+          </div>
+          <div class="field">
+            <label for="pin-runtime-override">Slot Runtime (sec, auto from catalog)</label>
+            <input type="number" id="pin-runtime-override" min="10" required>
+          </div>
+          <div class="field" style="justify-content:flex-end;">
+            <label class="checkbox-row" style="margin-bottom:8px;">
+              <input type="checkbox" id="pin-manual-flag" checked>
+              <span>manual_pin: true (Curated Lock)</span>
+            </label>
+          </div>
+          <div class="field full">
+            <div class="btn-row" style="margin-top:0;">
+              <button type="submit" class="btn btn-primary">+ Pin Program to Grid</button>
+              <button type="button" id="btn-pin-next-hour" class="btn">Snap to Next Whole UTC Hour</button>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">Scheduled Blocks &amp; Standby Slate Gaps</h2>
+          <span id="schedule-count-badge" class="badge badge-pin">0 Programs</span>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>UTC Window</th>
+                <th>Duration</th>
+                <th>Program / Standby State</th>
+                <th>Credits &amp; Film ID</th>
+                <th>Flags</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="schedule-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         TAB 2: CATALOG MANAGER (catalog.json)
+         ================================================================ -->
+    <section id="tab-catalog" class="tab-panel">
+      <div class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">Add / Edit Catalog Film</h2>
+          <div class="btn-row" style="margin-top:0;">
+            <label class="btn" style="cursor:pointer;">
+              Import catalog.json
+              <input type="file" id="import-catalog-input" accept=".json" style="display:none;">
+            </label>
+            <button id="btn-export-catalog" class="btn btn-primary">Export catalog.json</button>
+          </div>
+        </div>
+        <form id="catalog-form" class="form-grid">
+          <div class="field">
+            <label for="cat-film-id">Film ID (unique)</label>
+            <input type="text" id="cat-film-id" placeholder="but_006" required>
+          </div>
+          <div class="field">
+            <label for="cat-title">Title</label>
+            <input type="text" id="cat-title" placeholder="Birmingham Underground Short" required>
+          </div>
+          <div class="field">
+            <label for="cat-director">Director</label>
+            <input type="text" id="cat-director" placeholder="Director Name" required>
+          </div>
+          <div class="field">
+            <label for="cat-year">Year</label>
+            <input type="number" id="cat-year" value="2026" min="1900" max="2100">
+          </div>
+          <div class="field">
+            <label for="cat-handle">Credits Handle</label>
+            <input type="text" id="cat-handle" placeholder="@filmmaker">
+          </div>
+          <div class="field">
+            <label for="cat-runtime">Runtime (seconds)</label>
+            <input type="number" id="cat-runtime" value="900" min="10" required>
+          </div>
+          <div class="field full">
+            <label for="cat-media-url">Direct Media URL (MP4 / HLS)</label>
+            <input type="url" id="cat-media-url" placeholder="https://cdn.example.com/films/but_006.mp4" required>
+          </div>
+          <div class="field full">
+            <label for="cat-synopsis">Synopsis</label>
+            <input type="text" id="cat-synopsis" placeholder="Short broadcast description for Info drawer">
+          </div>
+          <div class="field full">
+            <div class="btn-row" style="margin-top:0;">
+              <button type="submit" class="btn btn-primary">Save Film to Catalog</button>
+              <button type="button" id="btn-catalog-reset" class="btn">Clear Form</button>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">Master Indie Catalog</h2>
+          <span id="catalog-count-badge" class="badge badge-pin">0 Films</span>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Film ID</th>
+                <th>Title &amp; Director</th>
+                <th>Handle</th>
+                <th>Runtime</th>
+                <th>Media URL</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="catalog-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         TAB 3: STANDBY AUDIO POOL MANAGER (standby_audio.json)
+         ================================================================ -->
+    <section id="tab-audio" class="tab-panel">
+      <div class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">Add / Edit Standby Audio Track</h2>
+          <div class="btn-row" style="margin-top:0;">
+            <label class="btn" style="cursor:pointer;">
+              Import standby_audio.json
+              <input type="file" id="import-audio-input" accept=".json" style="display:none;">
+            </label>
+            <button id="btn-export-audio" class="btn btn-primary">Export standby_audio.json</button>
+          </div>
+        </div>
+        <form id="audio-form" class="form-grid">
+          <div class="field">
+            <label for="audio-track-id">Track ID</label>
+            <input type="text" id="audio-track-id" placeholder="audio_005" required>
+          </div>
+          <div class="field">
+            <label for="audio-title">Track Title</label>
+            <input type="text" id="audio-title" placeholder="Five Points Midnight Loop" required>
+          </div>
+          <div class="field">
+            <label for="audio-artist">Artist</label>
+            <input type="text" id="audio-artist" placeholder="Birmingham Indie Artist" required>
+          </div>
+          <div class="field">
+            <label for="audio-duration">Duration (seconds)</label>
+            <input type="number" id="audio-duration" value="180" min="10" required>
+          </div>
+          <div class="field full">
+            <label for="audio-url">Audio File URL (relative or hosted MP3/OGG)</label>
+            <input type="text" id="audio-url" placeholder="assets/audio/track.mp3" required>
+          </div>
+          <div class="field full">
+            <div class="btn-row" style="margin-top:0;">
+              <button type="submit" class="btn btn-primary">Save Standby Track</button>
+              <button type="button" id="btn-audio-reset" class="btn">Clear Form</button>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">Standby Audio Pool</h2>
+          <span id="audio-count-badge" class="badge badge-pin">0 Tracks</span>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Track ID</th>
+                <th>Corner Bug Preview</th>
+                <th>Duration</th>
+                <th>URL</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="audio-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         TAB 4: HMAC FILMMAKER RIPCORD GENERATOR & OVERRIDES.JSON
+         ================================================================ -->
+    <section id="tab-ripcord" class="tab-panel">
+      <div class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">Generate HMAC-Signed Filmmaker Ripcord Link</h2>
+        </div>
+        <p class="muted" style="margin-top:0;">
+          Each link is cryptographically signed with HMAC-SHA256 tied to a specific <code class="mono">film_id</code>. Your station signing secret stays strictly in browser localStorage and is never committed to the repository.
+        </p>
+
+        <form id="ripcord-gen-form" class="form-grid">
+          <div class="field">
+            <label for="rc-film-select">Target Film (film_id)</label>
+            <select id="rc-film-select" required></select>
+          </div>
+          <div class="field">
+            <label for="rc-secret">Station HMAC Signing Secret</label>
+            <input type="password" id="rc-secret" placeholder="Enter or generate strong secret" required>
+          </div>
+          <div class="field">
+            <label for="rc-expiry-days">Link Expiration (days, 0 = never)</label>
+            <input type="number" id="rc-expiry-days" value="90" min="0">
+          </div>
+          <div class="field">
+            <label for="rc-base-url">Ripcord Portal Base URL</label>
+            <input type="url" id="rc-base-url" required>
+          </div>
+          <div class="field full">
+            <div class="btn-row" style="margin-top:0;">
+              <button type="submit" class="btn btn-primary">Generate Signed Ripcord Link</button>
+              <button type="button" id="btn-gen-secret" class="btn">Generate Random Secret</button>
+            </div>
+          </div>
+        </form>
+
+        <div id="rc-output-box" style="display:none; margin-top:16px;">
+          <div class="alert alert-ok" style="margin-bottom:10px;">
+            Signed Ripcord Link ready for filmmaker delivery:
+          </div>
+          <pre id="rc-generated-url" class="code-preview" style="white-space:pre-wrap; word-break:break-all;"></pre>
+          <div class="btn-row">
+            <button id="btn-copy-rc-url" class="btn btn-primary">Copy Link</button>
+            <a id="btn-open-rc-url" href="#" target="_blank" rel="noopener noreferrer" class="btn">Open in Ripcord Portal &rarr;</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">Active Suppressions (overrides.json)</h2>
+          <div class="btn-row" style="margin-top:0;">
+            <button id="btn-export-overrides" class="btn btn-primary">Export overrides.json</button>
+          </div>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Film ID</th>
+                <th>Effective After (UTC)</th>
+                <th>Allow Finish If Active</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="overrides-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast"></div>
+  <script type="module" src="traffic.js"></script>
+</body>
+</html>

@@ -1,0 +1,763 @@
+/* ==========================================================================
+   Birmingham Underground Television (BUT) — Linear Broadcast Playout Styles
+   Retro-broadcast dark iron & amber aesthetic with CRT scanline texture
+   ========================================================================== */
+
+:root {
+  --bg-void: #07080a;
+  --bg-cabinet: #0e1015;
+  --bg-panel: #14171f;
+  --bg-panel-hover: #1d212c;
+  --border-subtle: rgba(243, 182, 75, 0.2);
+  --border-strong: rgba(243, 182, 75, 0.55);
+
+  --iron-steel: #e6dfd5;
+  --iron-muted: #989288;
+  --vulcan-amber: #f3b64b;
+  --forge-orange: #d96b27;
+  --on-air-red: #e53935;
+  --standby-cyan: #58c4dc;
+
+  --font-display: 'Space Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'IBM Plex Mono', 'Consolas', 'Courier New', monospace;
+
+  --top-bar-height: 44px;
+  --floor-bar-height: 76px;
+  --legend-bar-height: 24px;
+}
+
+* {
+  box-sizing: border-box;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  background-color: var(--bg-void);
+  color: var(--iron-steel);
+  font-family: var(--font-display);
+}
+
+:focus-visible {
+  outline: 2px solid var(--vulcan-amber);
+  outline-offset: 2px;
+}
+
+/* TOP BROADCAST FRAMING BAR */
+#top-framing-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--top-bar-height);
+  background: linear-gradient(180deg, #12141a 0%, #0a0c10 100%);
+  border-bottom: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 18px;
+  z-index: 1000;
+}
+
+.branding {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  font-size: 0.88rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--vulcan-amber);
+}
+
+.branding-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 7px;
+  border: 1px solid var(--vulcan-amber);
+  border-radius: 3px;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: #0b0c0f;
+  background: linear-gradient(135deg, var(--vulcan-amber), var(--forge-orange));
+}
+
+.branding-sub {
+  color: var(--iron-steel);
+  font-size: 0.78rem;
+  letter-spacing: 0.14em;
+}
+
+#broadcast-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 11px;
+  border-radius: 3px;
+  background: rgba(15, 17, 22, 0.95);
+  border: 1px solid var(--border-subtle);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--iron-steel);
+}
+
+.status-led {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--standby-cyan);
+  box-shadow: 0 0 8px rgba(88, 196, 220, 0.8);
+}
+
+.status-pill.on-air {
+  border-color: rgba(229, 57, 53, 0.65);
+  color: #ffd7d6;
+}
+
+.status-pill.on-air .status-led {
+  background: var(--on-air-red);
+  box-shadow: 0 0 10px rgba(229, 57, 53, 0.9);
+  animation: ledPulse 1.8s infinite ease-in-out;
+}
+
+@keyframes ledPulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+
+.wall-clock {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  letter-spacing: 0.08em;
+  color: var(--iron-muted);
+  padding: 4px 9px;
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 3px;
+}
+
+.bar-btn {
+  background: var(--bg-panel);
+  border: 1px solid var(--border-subtle);
+  border-radius: 3px;
+  color: var(--iron-steel);
+  padding: 5px 10px;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.bar-btn:hover {
+  background: var(--bg-panel-hover);
+  border-color: var(--vulcan-amber);
+  color: #fff;
+}
+
+.bar-btn.active {
+  border-color: var(--vulcan-amber);
+  color: var(--vulcan-amber);
+}
+
+.bar-btn-accent {
+  background: linear-gradient(135deg, rgba(217, 107, 39, 0.32), rgba(145, 42, 18, 0.45));
+  border-color: rgba(243, 182, 75, 0.55);
+  color: #ffe8c2;
+}
+
+.bar-btn-accent:hover {
+  background: linear-gradient(135deg, rgba(217, 107, 39, 0.55), rgba(180, 52, 22, 0.65));
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* MAIN BROADCAST MONITOR VIEWPORT */
+#broadcast-viewport {
+  position: absolute;
+  top: var(--top-bar-height);
+  left: 0;
+  right: 0;
+  bottom: var(--legend-bar-height);
+  display: flex;
+  flex-direction: column;
+  background: #000;
+  overflow: hidden;
+}
+
+#monitor-stage {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  background: #000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+#broadcast-screen {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: #000;
+  overflow: hidden;
+}
+
+#main-video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #000;
+  display: block;
+}
+
+/* ==========================================================================
+   STANDBY SLATE (Music-Over-Logo Gap & Ripcord Fallback)
+   ========================================================================== */
+#standby-slate {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 28px;
+  background:
+    radial-gradient(ellipse at 50% 42%, rgba(217, 107, 39, 0.14) 0%, rgba(16, 18, 24, 0.96) 52%, #060709 100%);
+  opacity: 1;
+  transition: opacity 0.65s ease;
+  pointer-events: auto;
+}
+
+#standby-slate.hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Subtle CRT / Scanline + Vignette Texture */
+#standby-slate::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-linear-gradient(
+      0deg,
+      rgba(0, 0, 0, 0.24) 0px,
+      rgba(0, 0, 0, 0.24) 1px,
+      transparent 1px,
+      transparent 3px
+    );
+  pointer-events: none;
+  z-index: 1;
+}
+
+#standby-slate::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 0 120px rgba(0, 0, 0, 0.9);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.standby-inner {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  max-width: 780px;
+  width: 100%;
+}
+
+.standby-signal-tag {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--standby-cyan);
+  border: 1px solid rgba(88, 196, 220, 0.35);
+  background: rgba(8, 12, 18, 0.7);
+  padding: 4px 12px;
+  border-radius: 2px;
+  margin-bottom: 20px;
+}
+
+/* SVG container ready for custom Vulcan line-art */
+#vulcan-logo-container {
+  width: 300px;
+  max-width: 72vw;
+  margin-bottom: 18px;
+  filter: drop-shadow(0 0 26px rgba(243, 182, 75, 0.22));
+}
+
+#vulcan-logo-container svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.standby-station-name {
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--iron-steel);
+  margin: 0 0 6px 0;
+}
+
+.standby-tagline {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--iron-muted);
+  margin: 0 0 26px 0;
+}
+
+.standby-countdown-panel {
+  width: 100%;
+  max-width: 620px;
+  padding: 16px 24px;
+  background: rgba(10, 12, 16, 0.84);
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+}
+
+#standby-countdown-line {
+  font-family: var(--font-mono);
+  font-size: 1.08rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: var(--vulcan-amber);
+  text-transform: uppercase;
+}
+
+#standby-next-meta {
+  margin-top: 6px;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  letter-spacing: 0.08em;
+  color: var(--iron-muted);
+}
+
+#standby-audio-unlock {
+  margin-top: 16px;
+  display: none;
+}
+
+/* Corner Audio Credit Bug on Standby Slate */
+#standby-audio-bug {
+  position: absolute;
+  bottom: 22px;
+  left: 26px;
+  z-index: 6;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  background: rgba(8, 10, 14, 0.84);
+  border: 1px solid rgba(243, 182, 75, 0.35);
+  border-left: 3px solid var(--vulcan-amber);
+  border-radius: 3px;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.05em;
+  color: var(--iron-steel);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.65);
+}
+
+#standby-audio-bug.fading {
+  border-left-color: var(--standby-cyan);
+  opacity: 0.75;
+}
+
+.standby-clock-bug {
+  position: absolute;
+  bottom: 22px;
+  right: 26px;
+  z-index: 6;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  color: var(--iron-muted);
+  text-transform: uppercase;
+}
+
+/* ==========================================================================
+   SECONDARY EVENTS: Non-Destructive Broadcast Graphics
+   ========================================================================== */
+
+/* Persistent, Toggleable BUT Corner Bug (active playback only) */
+.but-corner-bug {
+  position: absolute;
+  bottom: 24px;
+  right: 28px;
+  z-index: 40;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 10px;
+  border-radius: 3px;
+  background: rgba(8, 10, 14, 0.45);
+  border: 1px solid rgba(243, 182, 75, 0.32);
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+.but-corner-bug.visible {
+  opacity: 0.78;
+}
+
+.but-corner-bug-mark {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 0.92rem;
+  letter-spacing: 0.22em;
+  color: var(--vulcan-amber);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+}
+
+.but-corner-bug-tag {
+  font-family: var(--font-mono);
+  font-size: 0.56rem;
+  letter-spacing: 0.16em;
+  color: rgba(230, 223, 213, 0.8);
+  border-left: 1px solid rgba(243, 182, 75, 0.35);
+  padding-left: 7px;
+  text-transform: uppercase;
+}
+
+/* Lower-Third Credit Chyron (auto-triggered at start+15s and end-30s) */
+.but-chyron {
+  position: absolute;
+  bottom: 44px;
+  left: 36px;
+  z-index: 45;
+  pointer-events: none;
+  max-width: min(560px, 78vw);
+  background: linear-gradient(90deg, rgba(10, 12, 16, 0.92) 0%, rgba(16, 19, 26, 0.84) 85%, rgba(16, 19, 26, 0) 100%);
+  border-left: 4px solid var(--vulcan-amber);
+  padding: 12px 28px 12px 18px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.72);
+  transform: translateX(-28px);
+  opacity: 0;
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+}
+
+.but-chyron.visible {
+  transform: translateX(0);
+  opacity: 1;
+}
+
+.chyron-kicker {
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--vulcan-amber);
+  margin-bottom: 3px;
+}
+
+.chyron-title {
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #ffffff;
+  line-height: 1.2;
+}
+
+.chyron-credits {
+  margin-top: 4px;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: #d7d0c4;
+  letter-spacing: 0.04em;
+}
+
+.chyron-handle {
+  color: var(--vulcan-amber);
+  margin-left: 8px;
+}
+
+/* ==========================================================================
+   LOWER STATUS FLOOR BAR & LEGEND
+   ========================================================================== */
+#broadcast-floor {
+  height: var(--floor-bar-height);
+  width: 100%;
+  background: linear-gradient(180deg, #101218 0%, #090a0e 100%);
+  border-top: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 28px;
+  gap: 24px;
+}
+
+.floor-slot {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.floor-slot.right {
+  text-align: right;
+  align-items: flex-end;
+}
+
+.floor-label {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--vulcan-amber);
+  margin-bottom: 3px;
+}
+
+.floor-title {
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--iron-steel);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.floor-meta {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--iron-muted);
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+#bottom-legend-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: var(--legend-bar-height);
+  background: #07080b;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+  z-index: 1000;
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.1em;
+  color: var(--iron-muted);
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legend-key {
+  background: #171a22;
+  border: 1px solid rgba(243, 182, 75, 0.4);
+  border-radius: 2px;
+  padding: 0 4px;
+  color: var(--vulcan-amber);
+  font-weight: 700;
+}
+
+/* ==========================================================================
+   PROGRAM INFO DRAWER
+   ========================================================================== */
+#info-drawer {
+  position: absolute;
+  bottom: 94px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(760px, 88vw);
+  max-height: 55vh;
+  background: rgba(11, 13, 18, 0.96);
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.92);
+  padding: 20px 24px;
+  z-index: 600;
+  display: none;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  overflow-y: auto;
+}
+
+#info-drawer h3 {
+  margin: 0 0 6px 0;
+  color: var(--vulcan-amber);
+  font-size: 1.15rem;
+  letter-spacing: 0.06em;
+}
+
+.info-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--iron-muted);
+  margin-bottom: 12px;
+}
+
+#info-synopsis {
+  margin: 0 0 14px 0;
+  font-size: 0.88rem;
+  line-height: 1.55;
+  color: var(--iron-steel);
+}
+
+.info-timeline {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--iron-muted);
+  padding: 10px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.timeline-track {
+  flex: 1;
+  height: 4px;
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.timeline-progress {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--forge-orange), var(--vulcan-amber));
+}
+
+.upcoming-heading {
+  margin: 14px 0 8px 0;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--vulcan-amber);
+}
+
+.upcoming-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.upcoming-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  padding: 6px 10px;
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: 3px;
+}
+
+.upcoming-list li.suppressed-row {
+  opacity: 0.5;
+  text-decoration: line-through;
+}
+
+/* ==========================================================================
+   SPARTAN "LEAN IN" FULLSCREEN VIEW
+   ========================================================================== */
+#lean-in-view {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: #000;
+  z-index: 5000;
+  overflow: hidden;
+}
+
+#spartan-video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #000;
+}
+
+#exit-lean-in {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  z-index: 5020;
+  opacity: 0.3;
+  transition: opacity 0.2s ease;
+}
+
+#lean-in-view:hover #exit-lean-in,
+#exit-lean-in:focus {
+  opacity: 1;
+}
+
+#local-override-banner {
+  display: none;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  padding: 3px 8px;
+  border-radius: 3px;
+  background: rgba(229, 57, 53, 0.2);
+  border: 1px solid rgba(229, 57, 53, 0.6);
+  color: #ffb4b2;
+  letter-spacing: 0.08em;
+}
+
+@media (max-width: 820px) {
+  .branding-sub, .wall-clock {
+    display: none;
+  }
+  #broadcast-floor {
+    padding: 0 14px;
+  }
+}
